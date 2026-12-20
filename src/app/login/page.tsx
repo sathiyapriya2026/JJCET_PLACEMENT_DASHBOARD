@@ -12,7 +12,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               ? "Your account has no profile. Contact the placement cell."
               : error === "locked"
                 ? "Too many failed attempts. Try again in 15 minutes."
-                : "Wrong username or password."}
+                : error === "unavailable"
+                  ? "Sign-in is temporarily unavailable. Contact the placement cell."
+                  : "Wrong username or password."}
           </div>
         )}
         <form action={login}>

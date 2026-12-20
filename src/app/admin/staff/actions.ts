@@ -24,9 +24,9 @@ export async function createStaff(formData: FormData) {
     await admin.auth.admin.deleteUser(data.user.id); // roll back the orphan auth user
     redirect("/admin/staff?error=failed");
   }
-  await logAudit({ actor_id: me.id, action: "staff_created", entity: "profile", entity_id: data.user.id, details: { email, department_id } });
+  const audited = await logAudit({ actor_id: me.id, action: "staff_created", entity: "profile", entity_id: data.user.id, details: { email, department_id } });
   revalidatePath("/admin/staff");
-  redirect("/admin/staff?ok=1");
+  redirect(audited ? "/admin/staff?ok=1" : "/admin/staff?error=audit");
 }
 
 export async function resetStaffPassword(formData: FormData) {
@@ -47,6 +47,7 @@ export async function resetStaffPassword(formData: FormData) {
   const { error: revokeErr } = await admin.rpc("revoke_user_sessions", { uid: id });
   if (revokeErr) console.error("[reset] session revoke failed:", revokeErr.message);
 
-  await logAudit({ actor_id: me.id, action: "password_reset", entity: "profile", entity_id: id });
-  redirect(revokeErr ? "/admin/staff?error=sessions" : "/admin/staff?ok=1");
+  const audited = await logAudit({ actor_id: me.id, action: "password_reset", entity: "profile", entity_id: id });
+  if (revokeErr) redirect("/admin/staff?error=sessions");
+  redirect(audited ? "/admin/staff?ok=1" : "/admin/staff?error=audit");
 }

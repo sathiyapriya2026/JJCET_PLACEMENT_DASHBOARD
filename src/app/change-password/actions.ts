@@ -25,7 +25,9 @@ export async function changePassword(formData: FormData) {
   const { error } = await supabase.auth.updateUser({ password: pw });
   if (error) {
     // Put the flag back so the user is still forced to change the password.
-    await createAdminClient().from("profiles").update({ must_change_password: true }).eq("id", user.id);
+    const { error: restoreErr } = await createAdminClient()
+      .from("profiles").update({ must_change_password: true }).eq("id", user.id);
+    if (restoreErr) console.error("[change-password] could not restore must_change_password:", user.id, restoreErr.message);
     redirect("/change-password?error=failed");
   }
   await logAudit({ actor_id: user.id, action: "password_changed", entity: "profile", entity_id: user.id });

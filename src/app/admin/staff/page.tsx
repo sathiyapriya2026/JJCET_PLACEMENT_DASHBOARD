@@ -7,6 +7,7 @@ const errors: Record<string, string> = {
   invalid: "All fields are required and the password needs 8+ characters.",
   exists: "That email already has an account.",
   failed: "Something went wrong. Try again.",
+  audit: "Done, but the audit log entry could not be written. Check the server logs.",
   sessions: "Password changed, but old sessions could not be ended. Run migration 0003 in Supabase.",
 };
 
