@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
+/* JJCET theme, taken from the college logo: navy blue, red band, orange and gold accents. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -10,17 +11,30 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Navy (logo text). Use brand-700/800 for primary actions and the nav bar. */
+  --color-brand-50: #eef1fb;
+  --color-brand-100: #dbe1f5;
+  --color-brand-200: #b8c3eb;
+  --color-brand-300: #8b9bdc;
+  --color-brand-400: #5d71c9;
+  --color-brand-500: #3a4fb3;
+  --color-brand-600: #2a3d9a;
+  --color-brand-700: #1f2f86;
+  --color-brand-800: #1a2670;
+  --color-brand-900: #141d55;
+  --color-brand-950: #0d1338;
+
+  /* Red (logo band) and orange/gold (logo accents). */
+  --color-jjred-500: #e5262d;
+  --color-jjred-600: #d71920;
+  --color-jjred-700: #b3141a;
+  --color-gold-400: #fbb040;
+  --color-gold-500: #f7941d;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }

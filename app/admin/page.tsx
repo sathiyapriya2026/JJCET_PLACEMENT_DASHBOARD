@@ -13,8 +13,8 @@ export default function AdminHome() {
       <PageHeader title="Admin overview" description="Set up departments and staff first. Staff then upload their students." />
       <div className="mb-6 grid gap-4 sm:grid-cols-2">
         {TILES.map((t) => (
-          <Link key={t.href} href={t.href} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-400 hover:shadow">
-            <h2 className="font-semibold text-blue-800">{t.title}</h2>
+          <Link key={t.href} href={t.href} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand-400 hover:shadow">
+            <h2 className="font-semibold text-brand-800">{t.title}</h2>
             <p className="mt-1 text-sm text-slate-600">{t.text}</p>
           </Link>
         ))}

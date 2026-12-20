@@ -16,7 +16,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${active ? "bg-white/15 text-white underline underline-offset-4" : "text-blue-100 hover:bg-white/10 hover:text-white"}`}
+            className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${active ? "bg-white/15 text-white underline decoration-gold-400 decoration-2 underline-offset-4" : "text-brand-100 hover:bg-white/10 hover:text-white"}`}
           >
             {item.label}
           </Link>

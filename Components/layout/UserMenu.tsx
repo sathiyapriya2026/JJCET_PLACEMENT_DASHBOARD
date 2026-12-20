@@ -31,8 +31,8 @@ export function UserMenu() {
   return (
     <div className="flex items-center gap-3 text-sm">
       {user && (
-        <span className="hidden text-right leading-tight text-blue-50 sm:block">
-          <span className="block font-medium text-white">{user.name}</span>
+        <span className="hidden text-right leading-tight text-slate-600 sm:block">
+          <span className="block font-medium text-brand-900">{user.name}</span>
           <span className="block text-xs">
             {ROLE_LABEL[user.role]}
             {user.department ? ` · ${user.department.code}` : ""}
@@ -43,7 +43,7 @@ export function UserMenu() {
         type="button"
         onClick={logout}
         disabled={signingOut}
-        className="rounded-md border border-white/40 px-3 py-1.5 font-medium text-white hover:bg-white/10 disabled:opacity-60"
+        className="rounded-md border border-brand-700 px-3 py-1.5 font-medium text-brand-800 hover:bg-brand-50 disabled:opacity-60"
       >
         {signingOut ? "Logging out…" : "Log out"}
       </button>
