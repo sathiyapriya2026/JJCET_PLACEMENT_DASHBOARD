@@ -58,7 +58,8 @@ export function DepartmentsManager() {
           <Table caption="Departments">
             <thead>
               <tr>
-                <th>Code</th>
+                <th>Short name</th>
+                <th>Branch code</th>
                 <th>Name</th>
                 <th>HOD</th>
                 <th>HOD email</th>
@@ -69,6 +70,7 @@ export function DepartmentsManager() {
               {departments.map((d) => (
                 <tr key={d.id}>
                   <td className="font-medium">{d.code}</td>
+                  <td>{d.branch_code || <span className="text-slate-400">Not set</span>}</td>
                   <td>{d.name}</td>
                   <td>{d.hod_name || <span className="text-slate-400">Not set</span>}</td>
                   <td>{d.hod_email || <span className="text-slate-400">Not set</span>}</td>
