@@ -14,7 +14,7 @@ const MAX_CHUNK = 250;
 const studentEmail = (reg: string) => `${reg.toLowerCase()}@students.local`;
 
 async function loadDepts(me: Profile): Promise<Dept[]> {
-  const q = createAdminClient().from("departments").select("id, code, name");
+  const q = createAdminClient().from("departments").select("id, code, name, branch_code");
   const { data } = me.role === "staff" ? await q.eq("id", me.department_id!) : await q;
   return data ?? [];
 }

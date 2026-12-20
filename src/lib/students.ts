@@ -2,7 +2,7 @@
 
 export type Cell = string | number | boolean | null | undefined | Date;
 export type RawRow = { n: number; cells: Record<string, Cell> }; // n = row number in the sheet
-export type Dept = { id: string; code: string; name: string };
+export type Dept = { id: string; code: string; name: string; branch_code?: string | null };
 
 export const norm = (h: unknown) => String(h ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -109,8 +109,10 @@ export function validateStudentRow(
   else if (!/^[A-Z0-9_-]+$/.test(reg_no)) errors.push("REG.NO. may only contain letters, digits, - and _");
   else if (reg_no.length < 6) errors.push("REG.NO. must be at least 6 characters (it is the starting password)");
 
-  const deptKey = str(c.department).toLowerCase();
-  const dept = depts.find((d) => d.code.toLowerCase() === deptKey || d.name.toLowerCase() === deptKey);
+  // Matches the short name (CSE, "ai & ds"), the full name or the branch code (104); case and spaces are ignored.
+  const squash = (v: string) => v.toLowerCase().replace(/\s+/g, "");
+  const deptKey = squash(str(c.department));
+  const dept = depts.find((d) => squash(d.code) === deptKey || squash(d.name) === deptKey || (!!d.branch_code && d.branch_code === deptKey));
   if (!deptKey) errors.push("DEPARTMENT is required");
   else if (!dept) errors.push(`DEPARTMENT "${str(c.department)}" does not match any department code`);
 
