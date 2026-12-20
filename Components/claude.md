@@ -1,11 +1,11 @@
-# Frontend rules (components/ and app/ pages)
+# Frontend rules (Components/ and app/ pages)
 
-You own: `components/`, every page, layout, loading and error file in `app/` except `app/api/`, `app/globals.css` and `public/`.
+You own: `Components/`, every page, layout, loading and error file in `app/` except `app/api/`, `app/globals.css` and `public/`.
 You never edit: `app/api/`, `lib/` (except importing types from `lib/types.ts`), `supabase/`.
 
 ## Structure
-- `components/ui/`: generic pieces (Button, Input, Table, Modal, Badge, FileDrop, Toast).
-- `components/<feature>/`: feature pieces, e.g. `components/students/StudentTable.tsx`, `components/jobs/JobForm.tsx`.
+- `Components/ui/`: generic pieces (Button, Input, Table, Modal, Badge, FileDrop, Toast).
+- `Components/<feature>/`: feature pieces, e.g. `Components/students/StudentTable.tsx`, `Components/jobs/JobForm.tsx`.
 - Pages by role with route groups: `app/(auth)/login`, `app/admin/...`, `app/staff/...`, `app/student/...`.
 - One component per file, PascalCase file name matching the export.
 

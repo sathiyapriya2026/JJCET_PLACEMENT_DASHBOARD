@@ -1,7 +1,7 @@
 # Backend rules (app/api/ and lib/)
 
 You own: `app/api/**` route handlers, `lib/`, `supabase/` (migrations, seed).
-You never edit: pages or layouts in `app/` outside `app/api/`, `components/`, `public/`, `app/globals.css`.
+You never edit: pages or layouts in `app/` outside `app/api/`, `Components/`, `public/`, `app/globals.css`.
 
 ## Structure
 - Route handlers: `app/api/<resource>/route.ts` and `app/api/<resource>/[id]/route.ts`, exporting `GET`, `POST`, `PATCH`, `DELETE`.

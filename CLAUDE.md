@@ -51,11 +51,13 @@ The code is split into two sides. Each task belongs to one side.
 
 | Side | Owns | Rules file |
 |---|---|---|
-| Frontend | `app/**` pages, layouts and route groups (everything in `app/` except `app/api/`), `components/`, `app/globals.css`, `public/` | `components/CLAUDE.md` |
-| Backend | `app/api/**` route handlers, `lib/` (Supabase clients, validation, Excel parsing, email, auth helpers), `supabase/` (migrations, seed) | `app/api/CLAUDE.md` |
+| Frontend | `app/**` pages, layouts and route groups (everything in `app/` except `app/api/`), `Components/`, `app/globals.css`, `public/` | `Components/claude.md` |
+| Backend | `app/api/**` route handlers, `lib/` (Supabase clients, validation, Excel parsing, email, auth helpers), `supabase/` (migrations, seed) | `app/api/claude.md` |
 | Shared | `spec.md` (API contract), `plan.md`, this file, `package.json` | Change only when the task needs it, and say so in the commit |
 
-**Never edit the other side's folders.** A frontend task does not touch `app/api/` or `lib/`. A backend task does not touch pages or `components/`. If you need a change on the other side, write it as a task in `plan.md` or a contract change in `spec.md` instead.
+Before working on a side, read its rules file: `Components/claude.md` (frontend) or `app/api/claude.md` (backend). Import frontend components as `@/Components/...` (the folder name is case-sensitive on Vercel).
+
+**Never edit the other side's folders.** A frontend task does not touch `app/api/` or `lib/`. A backend task does not touch pages or `Components/`. If you need a change on the other side, write it as a task in `plan.md` or a contract change in `spec.md` instead.
 
 The frontend talks to the backend only through the HTTP endpoints in `spec.md`. Shared TypeScript types for request and response bodies live in `lib/types.ts` (backend owns it; frontend may import types from it, never runtime code from `lib/`).
 

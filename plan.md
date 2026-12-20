@@ -146,12 +146,12 @@ Columns, in order:
 - Target date for the pilot.
 
 ## 11. Task lists
-Each task belongs to one side. Frontend owns `app/` pages and `components/`; backend owns `app/api/` and `lib/` (see `CLAUDE.md`). The API contract both sides build against is in `spec.md`. Phase numbers refer to section 8.
+Each task belongs to one side. Frontend owns `app/` pages and `Components/`; backend owns `app/api/` and `lib/` (see `CLAUDE.md`). The API contract both sides build against is in `spec.md`. Phase numbers refer to section 8.
 
 ### Task 0: Scaffold and tech docs (done)
 - [x] Next.js app with App Router, TypeScript and Tailwind CSS (create-next-app).
-- [x] Empty `components/` (frontend), `app/api/` and `lib/` (backend) folders.
-- [x] `CLAUDE.md` (stack, data and keys, folder ownership, coding rules), `components/CLAUDE.md`, `app/api/CLAUDE.md`.
+- [x] Empty `Components/` (frontend), `app/api/` and `lib/` (backend) folders.
+- [x] `CLAUDE.md` (stack, data and keys, folder ownership, coding rules), `Components/claude.md`, `app/api/claude.md`.
 - [x] `spec.md` (features, student fields, API contract, errors) and `.env.example`.
 - [x] `npm run build` passes; pushed to the `dev` branch.
 
@@ -170,8 +170,8 @@ Each task belongs to one side. Frontend owns `app/` pages and `components/`; bac
 - [ ] B12 (Phase 3): Apply endpoint (deadline, eligibility, duplicate checks), applicant notification to staff, HOD and admin.
 - [ ] B13 (Phase 3): Applicant list, status update and Excel export; audit log and stats endpoints.
 
-### Frontend tasks (`app/` pages, `components/`)
-- [ ] F1 (Phase 1): Layout shell, navigation by role, `components/ui/` base pieces (Button, Input, Table, Modal, Badge, Toast, FileDrop).
+### Frontend tasks (`app/` pages, `Components/`)
+- [ ] F1 (Phase 1): Layout shell, navigation by role, `Components/ui/` base pieces (Button, Input, Table, Modal, Badge, Toast, FileDrop).
 - [ ] F2 (Phase 1): Login page, change-password page, role-based redirect after login, logout.
 - [ ] F3 (Phase 1): Admin: departments page (list, create, edit HOD) and staff accounts page (create, reset password, show temp password once).
 - [ ] F4 (Phase 2): Staff: Excel upload flow (choose batch, upload, preview changes and errors, confirm with chunked progress, download error report, template download).
