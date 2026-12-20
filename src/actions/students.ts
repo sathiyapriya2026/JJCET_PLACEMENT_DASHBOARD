@@ -1,4 +1,5 @@
 "use server";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAnyRole, type Profile } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -149,4 +150,29 @@ export async function setStudentStatus(formData: FormData) {
   if (error) { console.error("[student status]", error.message); return; }
   await logAudit({ actor_id: me.id, action: "student_status_changed", entity: "student", entity_id: id, details: { from: st.status, to: status } });
   revalidatePath("/staff/students"); revalidatePath("/admin/students");
+}
+
+/**
+ * Staff (own department) or admin: sets a student's password back to their reg no and forces a change
+ * at the next login. Every open session of the student is ended.
+ */
+export async function resetStudentPassword(formData: FormData) {
+  const me = await requireAnyRole(["admin", "staff"]);
+  const id = String(formData.get("id") ?? "");
+  const back = `/${me.role}/students/${id}`;
+  const db = createAdminClient();
+  const { data: st } = await db.from("students").select("id, reg_no, department_id, user_id").eq("id", id).maybeSingle();
+  if (!st || (me.role === "staff" && st.department_id !== me.department_id)) redirect(`/${me.role}/students`);
+  if (!st.user_id) redirect(`${back}?error=nologin`);
+
+  // Force-change first: if a later step fails, the student still cannot keep using an old password unchanged.
+  const { error: flagErr } = await db.from("profiles").update({ must_change_password: true }).eq("id", st.user_id);
+  if (flagErr) redirect(`${back}?error=reset`);
+  const { error } = await db.auth.admin.updateUserById(st.user_id, { password: st.reg_no });
+  if (error) { console.error("[student reset]", error.message); redirect(`${back}?error=reset`); }
+  const { error: revokeErr } = await db.rpc("revoke_user_sessions", { uid: st.user_id });
+  if (revokeErr) console.error("[student reset] session revoke failed:", revokeErr.message);
+
+  await logAudit({ actor_id: me.id, action: "student_password_reset", entity: "student", entity_id: st.id, details: { reg_no: st.reg_no } });
+  redirect(`${back}?ok=reset`);
 }
