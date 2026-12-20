@@ -1,3 +1,4 @@
+import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createStaff, resetStaffPassword } from "./actions";
@@ -6,18 +7,27 @@ const errors: Record<string, string> = {
   invalid: "All fields are required and the password needs 8+ characters.",
   exists: "That email already has an account.",
   failed: "Something went wrong. Try again.",
+  sessions: "Password changed, but old sessions could not be ended. Run migration 0003 in Supabase.",
 };
 
 export default async function Staff({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
+  await requireProfile("admin");
   const { error, ok } = await searchParams;
   const supabase = await createClient();
   const [{ data: depts }, { data: staff }] = await Promise.all([
     supabase.from("departments").select("id, code").order("code"),
     supabase.from("profiles").select("id, full_name, department_id, must_change_password").eq("role", "staff").order("full_name"),
   ]);
-  // Emails live in auth.users, so read them with the service role.
-  const { data: users } = await createAdminClient().auth.admin.listUsers({ perPage: 1000 });
-  const emailOf = new Map(users?.users.map((u) => [u.id, u.email]));
+  // Emails live in auth.users. Look up only the staff we list, so the 1000-user page limit never applies.
+  const admin = createAdminClient();
+  const emailOf = new Map<string, string | undefined>(
+    await Promise.all(
+      (staff ?? []).map(async (s) => {
+        const { data } = await admin.auth.admin.getUserById(s.id);
+        return [s.id, data.user?.email] as [string, string | undefined];
+      }),
+    ),
+  );
   const codeOf = new Map(depts?.map((d) => [d.id, d.code]));
 
   return (

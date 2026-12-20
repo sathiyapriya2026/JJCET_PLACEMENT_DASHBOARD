@@ -1,7 +1,9 @@
+import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { saveDepartment } from "./actions";
 
 export default async function Departments({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
+  await requireProfile("admin");
   const { error, ok } = await searchParams;
   const supabase = await createClient();
   const { data: depts } = await supabase.from("departments").select("*").order("code");
@@ -12,7 +14,7 @@ export default async function Departments({ searchParams }: { searchParams: Prom
       {error && <div className="msg err">{error === "required" ? "Code and name are required." : "Could not save."}</div>}
       <div className="card">
         <h2>Add or update a department</h2>
-        <p style={{ color: "var(--muted)", fontSize: 13 }}>Using an existing code updates that department.</p>
+        <p style={{ color: "var(--muted)", fontSize: 13 }}>Using an existing code updates that department. Blank HOD fields keep the current HOD.</p>
         <form action={saveDepartment}>
           <div className="grid">
             <div><label htmlFor="code">Code</label><input id="code" name="code" required placeholder="CSE" /></div>

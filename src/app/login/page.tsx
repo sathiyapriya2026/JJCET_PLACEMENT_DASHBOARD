@@ -8,7 +8,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <h1>JJCET Placement Dashboard</h1>
         {error && (
           <div className="msg err">
-            {error === "noprofile" ? "Your account has no profile. Contact the placement cell." : "Wrong username or password."}
+            {error === "noprofile"
+              ? "Your account has no profile. Contact the placement cell."
+              : error === "locked"
+                ? "Too many failed attempts. Try again in 15 minutes."
+                : "Wrong username or password."}
           </div>
         )}
         <form action={login}>

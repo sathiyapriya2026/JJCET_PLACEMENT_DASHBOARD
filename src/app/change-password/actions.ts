@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logAudit } from "@/lib/audit";
 
 export async function changePassword(formData: FormData) {
   const pw = String(formData.get("password") ?? "");
@@ -13,11 +14,20 @@ export async function changePassword(formData: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { error } = await supabase.auth.updateUser({ password: pw });
-  if (error) redirect("/change-password?error=failed");
+  // Clear the flag first: if this fails the old password still works and nothing is half-done.
+  const { error: flagErr } = await createAdminClient()
+    .from("profiles").update({ must_change_password: false }).eq("id", user.id);
+  if (flagErr) {
+    console.error("[change-password] flag update failed:", flagErr.message);
+    redirect("/change-password?error=failed");
+  }
 
-  const admin = createAdminClient();
-  await admin.from("profiles").update({ must_change_password: false }).eq("id", user.id);
-  await admin.from("audit_log").insert({ actor_id: user.id, action: "password_changed", entity: "profile", entity_id: user.id });
+  const { error } = await supabase.auth.updateUser({ password: pw });
+  if (error) {
+    // Put the flag back so the user is still forced to change the password.
+    await createAdminClient().from("profiles").update({ must_change_password: true }).eq("id", user.id);
+    redirect("/change-password?error=failed");
+  }
+  await logAudit({ actor_id: user.id, action: "password_changed", entity: "profile", entity_id: user.id });
   redirect("/");
 }

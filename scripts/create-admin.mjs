@@ -14,5 +14,8 @@ if (error) throw error;
 const { error: pErr } = await sb.from("profiles").insert({
   id: data.user.id, role: "admin", full_name: name, must_change_password: true,
 });
-if (pErr) throw pErr;
+if (pErr) {
+  await sb.auth.admin.deleteUser(data.user.id); // do not leave an orphan login behind
+  throw pErr;
+}
 console.log("Admin created:", email, "(must change password on first login)");

@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logAudit } from "@/lib/audit";
 
 export async function createStaff(formData: FormData) {
   const me = await requireProfile("admin");
@@ -23,9 +24,7 @@ export async function createStaff(formData: FormData) {
     await admin.auth.admin.deleteUser(data.user.id); // roll back the orphan auth user
     redirect("/admin/staff?error=failed");
   }
-  await admin.from("audit_log").insert({
-    actor_id: me.id, action: "staff_created", entity: "profile", entity_id: data.user.id, details: { email, department_id },
-  });
+  await logAudit({ actor_id: me.id, action: "staff_created", entity: "profile", entity_id: data.user.id, details: { email, department_id } });
   revalidatePath("/admin/staff");
   redirect("/admin/staff?ok=1");
 }
@@ -37,9 +36,17 @@ export async function resetStaffPassword(formData: FormData) {
   if (!id || password.length < 8) redirect("/admin/staff?error=invalid");
 
   const admin = createAdminClient();
+  // Force-change first: if this fails, the old password is still untouched.
+  const { error: flagErr } = await admin.from("profiles").update({ must_change_password: true }).eq("id", id);
+  if (flagErr) redirect("/admin/staff?error=failed");
+
   const { error } = await admin.auth.admin.updateUserById(id, { password });
   if (error) redirect("/admin/staff?error=failed");
-  await admin.from("profiles").update({ must_change_password: true }).eq("id", id);
-  await admin.from("audit_log").insert({ actor_id: me.id, action: "password_reset", entity: "profile", entity_id: id });
-  redirect("/admin/staff?ok=1");
+
+  // End every existing session so a stolen session cannot outlive the reset.
+  const { error: revokeErr } = await admin.rpc("revoke_user_sessions", { uid: id });
+  if (revokeErr) console.error("[reset] session revoke failed:", revokeErr.message);
+
+  await logAudit({ actor_id: me.id, action: "password_reset", entity: "profile", entity_id: id });
+  redirect(revokeErr ? "/admin/staff?error=sessions" : "/admin/staff?ok=1");
 }

@@ -1,6 +1,8 @@
+import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AdminHome() {
+  await requireProfile("admin");
   const supabase = await createClient();
   const [{ count: depts }, { count: staff }] = await Promise.all([
     supabase.from("departments").select("*", { count: "exact", head: true }),
