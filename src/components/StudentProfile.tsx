@@ -19,7 +19,7 @@ export default async function StudentProfile({ student }: { student: S }) {
   ]);
   const rows: [string, React.ReactNode][] = [
     ["Reg no", student.reg_no], ["Department", dept ? `${dept.code} – ${dept.name}` : "-"], ["Batch", student.batch_year],
-    ["Status", student.status.replace("_", " ")],
+    ["Status", <span key="s" className={`pill ${student.status}`}>{student.status.replace("_", " ")}</span>],
     ...Object.entries(EDITABLE_FIELDS).map(([f, d]) => [d.label, (student as unknown as Record<string, unknown>)[f] ?? "-"] as [string, React.ReactNode]),
     ["Resume", resume ? <a key="r" href={resume} target="_blank">View resume (PDF)</a> : "Not uploaded"],
   ];
@@ -28,8 +28,8 @@ export default async function StudentProfile({ student }: { student: S }) {
       <div>
         {photo
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={photo} alt="Student photo" width={120} height={150} style={{ objectFit: "cover", borderRadius: 8 }} />
-          : <div style={{ width: 120, height: 150, background: "var(--bg)", borderRadius: 8, display: "grid", placeItems: "center", color: "var(--muted)" }}>No photo</div>}
+          ? <img src={photo} alt="Student photo" width={120} height={150} style={{ objectFit: "cover", borderRadius: 12 }} />
+          : <div style={{ width: 120, height: 150, background: "var(--bg)", borderRadius: 12, display: "grid", placeItems: "center", color: "var(--muted)" }}>No photo</div>}
       </div>
       <table style={{ flex: 1, minWidth: 260 }}>
         <tbody>{rows.map(([k, v]) => <tr key={k}><th style={{ width: 170 }}>{k}</th><td>{v}</td></tr>)}</tbody>

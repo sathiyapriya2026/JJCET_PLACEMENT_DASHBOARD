@@ -15,11 +15,11 @@ export default async function StaffHome() {
   return (
     <>
       <h1>Welcome, {me.full_name}</h1>
-      <div className="grid">
-        <div className="card"><h2>{students}</h2><Link href="/staff/students">Students</Link></div>
-        <div className="card"><h2>{placed}</h2>Placed</div>
-        <div className="card"><h2>{pending}</h2><Link href="/staff/requests">Pending edit requests</Link></div>
-        <div className="card"><h2>{jobs}</h2><Link href="/staff/jobs">Jobs</Link></div>
+      <div className="stats">
+        <div className="stat"><b>{students}</b><Link href="/staff/students">Students</Link></div>
+        <div className="stat good"><b>{placed}</b><span>Placed</span></div>
+        <div className={`stat ${pending ? "red" : "navy"}`}><b>{pending}</b><Link href="/staff/requests">Pending edit requests</Link></div>
+        <div className="stat warn"><b>{jobs}</b><Link href="/staff/jobs">Jobs</Link></div>
       </div>
     </>
   );

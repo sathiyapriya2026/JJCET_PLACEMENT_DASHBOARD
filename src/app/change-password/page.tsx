@@ -9,13 +9,21 @@ const messages: Record<string, string> = {
 export default async function ChangePassword({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   return (
-    <main className="login">
-      <div className="card">
-        {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-        <img className="logo" src="/jjcet-logo.png" alt="JJ College of Engineering and Technology" width={410} height={103} />
-        <p className="tag">Placement Cell</p>
-        <h1>Set a new password</h1>
-        <p>You must change your starting password before continuing.</p>
+    <main className="auth">
+      <section className="hero">
+        <span className="logo-tile">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+          <img src="/jjcet-logo.png" alt="JJ College of Engineering and Technology" width={410} height={103} />
+        </span>
+        <div>
+          <h2><span>Innovate.</span><span>Transform.</span><span>Inspire.</span></h2>
+          <p>The JJCET Placement Cell in one place. Apply to campus drives, follow your applications and keep your profile ready for recruiters.</p>
+        </div>
+      </section>
+      <section className="panel">
+        <div className="card">
+          <h1>Set a new password</h1>
+          <p className="sub">Choose a new password before you continue. Use at least 8 characters.</p>
         {error && <div className="msg err">{messages[error] ?? "Something went wrong."}</div>}
         <form action={changePassword}>
           <label htmlFor="password">New password</label>
@@ -24,7 +32,8 @@ export default async function ChangePassword({ searchParams }: { searchParams: P
           <input id="confirm" name="confirm" type="password" minLength={8} required autoComplete="new-password" />
           <button type="submit">Save password</button>
         </form>
-      </div>
+        </div>
+      </section>
     </main>
   );
 }
