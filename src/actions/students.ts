@@ -1,8 +1,10 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAnyRole, type Profile } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/audit";
+import { defaultPassword } from "@/lib/defaults";
 import { EDITABLE_FIELDS, validateStudentRow, type Dept, type RawRow, type StudentRecord } from "@/lib/students";
 
 export type RowResult = {
@@ -88,7 +90,7 @@ async function importOne(db: ReturnType<typeof createAdminClient>, s: StudentRec
 export async function importStudentChunk(rows: RawRow[], batch: number): Promise<ImportResult> {
   const me = await requireAnyRole(["admin", "staff"]);
   checkInput(rows, batch);
-  if (rows.length > 60) throw new Error("Import at most 60 rows per request");
+  if (rows.length > 30) throw new Error("Import at most 30 rows per request");
   const depts = await loadDepts(me);
   const db = createAdminClient();
   const out: ImportResult = { created: 0, updated: 0, failed: [] };
@@ -113,9 +115,9 @@ export async function importStudentChunk(rows: RawRow[], batch: number): Promise
     return true;
   });
 
-  // Small worker pool: fast enough for a few hundred rows, gentle on the Auth admin API.
+  // Worker pool: creating a login takes about a second, so run several at once.
   let next = 0;
-  await Promise.all(Array.from({ length: 5 }, async () => {
+  await Promise.all(Array.from({ length: 10 }, async () => {
     while (next < queue.length) {
       const t = queue[next++];
       try {
@@ -149,4 +151,23 @@ export async function setStudentStatus(formData: FormData) {
   if (error) { console.error("[student status]", error.message); return; }
   await logAudit({ actor_id: me.id, action: "student_status_changed", entity: "student", entity_id: id, details: { from: st.status, to: status } });
   revalidatePath("/staff/students"); revalidatePath("/admin/students");
+}
+
+/** Staff (own department) or admin resets a student's password to the default; the student must change it at next login. */
+export async function resetStudentPassword(formData: FormData) {
+  const me = await requireAnyRole(["admin", "staff"]);
+  const id = String(formData.get("id") ?? "");
+  const db = createAdminClient();
+  const { data: st } = await db.from("students").select("id, reg_no, user_id, department_id").eq("id", id).single();
+  if (!st?.user_id || (me.role === "staff" && st.department_id !== me.department_id)) return redirect(`/${me.role}/students?error=reset`);
+
+  // Force-change first: if this fails the old password is untouched.
+  const { error: flagErr } = await db.from("profiles").update({ must_change_password: true }).eq("id", st.user_id);
+  if (flagErr) return redirect(`/${me.role}/students/${id}?error=reset`);
+  const { error } = await db.auth.admin.updateUserById(st.user_id, { password: defaultPassword() });
+  if (error) return redirect(`/${me.role}/students/${id}?error=reset`);
+  const { error: revokeErr } = await db.rpc("revoke_user_sessions", { uid: st.user_id });
+  if (revokeErr) console.error("[student reset] session revoke failed:", revokeErr.message);
+  const audited = await logAudit({ actor_id: me.id, action: "student_password_reset", entity: "student", entity_id: id, details: { reg_no: st.reg_no } });
+  redirect(`/${me.role}/students/${id}?${audited ? "ok=reset" : "error=audit"}`);
 }

@@ -9,6 +9,9 @@ import { queueJobEmails, retryFailedEmails } from "@/actions/jobs";
 import SendEmails from "@/components/SendEmails";
 import ApplicantsTable from "@/components/ApplicantsTable";
 
+// Sending mail runs as a server action under this page, so allow the full Hobby-plan limit.
+export const maxDuration = 60;
+
 export default async function JobDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireProfile("admin");
   const { id } = await params;

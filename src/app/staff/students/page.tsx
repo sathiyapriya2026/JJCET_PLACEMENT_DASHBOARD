@@ -3,6 +3,9 @@ import StudentList, { type ListParams } from "@/components/StudentList";
 import UploadStudents from "@/components/UploadStudents";
 import { createClient } from "@/lib/supabase/server";
 
+// Server actions run under this page, so allow the full Hobby-plan limit for bulk imports.
+export const maxDuration = 60;
+
 export default async function Students({ searchParams }: { searchParams: Promise<ListParams> }) {
   const me = await requireProfile("staff");
   const params = await searchParams;

@@ -7,7 +7,7 @@ import { parseSheet, TEMPLATE_HEADERS, type RawRow } from "@/lib/students";
 import { importStudentChunk, validateStudentChunk, type RowResult } from "@/actions/students";
 
 const VALIDATE_CHUNK = 200;
-const IMPORT_CHUNK = 50;
+const IMPORT_CHUNK = 25; // each row creates a login (~1 s), so keep a request well under the 10 s serverless limit
 
 function downloadCsv(name: string, rows: string[][]) {
   const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
