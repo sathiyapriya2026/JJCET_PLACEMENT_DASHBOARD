@@ -45,6 +45,7 @@ Names only; values go in `.env.local` (never committed). Template: `.env.example
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Email sender in `lib/` |
 | `APP_URL` | Links in emails |
 | `CRON_SECRET` | Protects the email-queue worker route |
+| `STUDENT_LOGIN_DOMAIN` | Optional. Students log in with their reg no, which maps to the hidden auth email `{reg_no}@{domain}` (default `students.jjcet.in`). Their real email stays in `students.email` |
 
 ## Folder ownership
 The code is split into two sides. Each task belongs to one side.
