@@ -5,7 +5,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="login">
       <div className="card">
-        <h1>JJCET Placement Dashboard</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+        <img className="logo" src="/jjcet-logo.png" alt="JJ College of Engineering and Technology" width={410} height={103} />
+        <p className="tag">Placement Cell</p>
+        <h1>Sign in</h1>
         {error && (
           <div className="msg err">
             {error === "noprofile"

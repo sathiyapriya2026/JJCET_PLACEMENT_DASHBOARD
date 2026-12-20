@@ -1,21 +1,47 @@
-:root { --bg:#f6f7f9; --card:#fff; --ink:#1b2430; --muted:#667085; --brand:#1f4e8c; --line:#e2e6ec; --err:#b42318; --ok:#067647; }
+:root {
+  /* Colours from the JJCET logo: navy text, red band, orange and gold accents. */
+  --bg:#f6f7fb; --card:#fff; --ink:#141d3b; --muted:#5b6478; --line:#e1e5ee;
+  --brand:#1f2f86; --brand-dark:#141d55; --brand-soft:#eef1fb;
+  --red:#d71920; --gold:#f7941d;
+  --err:#b42318; --ok:#067647;
+}
 * { box-sizing: border-box; }
 body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
-header.top { background:var(--brand); color:#fff; display:flex; align-items:center; gap:20px; padding:12px 24px; }
-header.top a { color:#fff; text-decoration:none; opacity:.9 }
-header.top a:hover { opacity:1; text-decoration:underline }
+/* Header: white logo bar, red band, navy navigation */
+header.top { background:#fff; border-bottom:4px solid var(--red); box-shadow:0 1px 3px rgb(0 0 0 / .08) }
+header.top .bar { max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:16px; padding:8px 16px; }
+header.top .brand { display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--brand) }
+header.top .brand img { height:46px; width:auto }
+header.top .brand span { border-left:2px solid var(--gold); padding-left:12px; line-height:1.2; font-weight:600 }
+header.top .brand small { display:block; color:var(--red); font-weight:500 }
 header.top .sp { flex:1 }
+header.top .who { color:var(--muted); font-size:14px; text-align:right }
+header.top button.link { color:var(--brand) }
+nav.links { background:var(--brand) }
+nav.links div { max-width:1100px; margin:0 auto; display:flex; gap:4px; padding:4px 16px; overflow-x:auto }
+nav.links a { color:#fff; text-decoration:none; padding:8px 12px; border-radius:6px; white-space:nowrap; font-size:14px }
+nav.links a:hover { background:rgb(255 255 255 / .12) }
+nav.links a[aria-current="page"] { background:rgb(255 255 255 / .15); text-decoration:underline; text-decoration-color:var(--gold); text-decoration-thickness:2px; text-underline-offset:5px }
+@media (max-width:640px) { header.top .brand span, header.top .who { display:none } }
 main { max-width:960px; margin:24px auto; padding:0 16px; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:20px; }
 h1 { font-size:22px; margin:0 0 16px } h2 { font-size:17px; margin:0 0 12px }
 label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px }
 input, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px; font:inherit; background:#fff }
-button { background:var(--brand); color:#fff; border:0; border-radius:6px; padding:9px 16px; font:inherit; cursor:pointer; margin-top:14px }
-button.link { background:none; color:#fff; padding:0; margin:0; text-decoration:underline }
+button { background:var(--brand); transition:background .15s; color:#fff; border:0; border-radius:6px; padding:9px 16px; font:inherit; cursor:pointer; margin-top:14px }
+button.link, button.link:hover { background:none; color:#fff; padding:0; margin:0; text-decoration:underline }
 table { width:100%; border-collapse:collapse; font-size:14px }
 th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line) }
 th { color:var(--muted); font-weight:600 }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px }
 .msg { padding:10px 12px; border-radius:6px; font-size:14px; margin-bottom:12px }
 .msg.err { background:#fef3f2; color:var(--err) } .msg.ok { background:#ecfdf3; color:var(--ok) }
-.login { max-width:380px; margin:12vh auto }
+button:hover { background:var(--brand-dark) }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+a { color:var(--brand) }
+/* Login and change-password screens */
+body:has(main.login) { background:linear-gradient(var(--brand), var(--brand-dark)); min-height:100vh }
+.login { max-width:420px; margin:0 auto; padding:8vh 16px }
+.login .card { border:0; border-top:6px solid var(--red); box-shadow:0 10px 30px rgb(0 0 0 / .25) }
+.login .logo { display:block; width:100%; max-width:300px; height:auto; margin:0 auto 6px }
+.login .tag { text-align:center; color:var(--red); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin:0 0 16px }
