@@ -11,6 +11,9 @@ export default async function ChangePassword({ searchParams }: { searchParams: P
   return (
     <main className="login">
       <div className="card">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+        <img className="logo" src="/jjcet-logo.png" alt="JJ College of Engineering and Technology" width={410} height={103} />
+        <p className="tag">Placement Cell</p>
         <h1>Set a new password</h1>
         <p>You must change your starting password before continuing.</p>
         {error && <div className="msg err">{messages[error] ?? "Something went wrong."}</div>}

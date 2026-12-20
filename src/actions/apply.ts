@@ -71,3 +71,63 @@ export async function updateApplicationStatus(formData: FormData) {
   await logAudit({ actor_id: me.id, action: "application_status_changed", entity: "application", entity_id: id, details: { from: app.status, to: status } });
   revalidatePath(`/staff/jobs/${app.job_id}`); revalidatePath(`/admin/jobs/${app.job_id}`);
 }
+
+type ApplicantRow = { status: string; applied_at: string; students: { reg_no: string; name: string; department_id: string; email: string; phone: string; cgpa: number | null } | null };
+
+/**
+ * Admin: queues the current applicant list of a job. Each department's HOD and staff get their own
+ * department's applicants; every admin gets the full list grouped by department. Sent through the queue.
+ */
+export async function queueApplicantList(formData: FormData) {
+  const me = await requireProfile("admin");
+  const jobId = String(formData.get("id") ?? "");
+  const db = createAdminClient();
+  const { data: job } = await db.from("jobs").select("id, title, company").eq("id", jobId).maybeSingle();
+  if (!job) redirect("/admin/jobs");
+
+  const [{ data: apps }, { data: depts }, { data: people }] = await Promise.all([
+    db.from("applications").select("status, applied_at, students(reg_no, name, department_id, email, phone, cgpa)").eq("job_id", jobId).order("applied_at"),
+    db.from("departments").select("id, code, hod_name, hod_email"),
+    db.from("profiles").select("id, role, department_id").in("role", ["staff", "admin"]),
+  ]);
+  const rows = ((apps ?? []) as unknown as ApplicantRow[]).filter((r) => r.students);
+  if (!rows.length) redirect(`/admin/jobs/${jobId}?error=noapplicants`);
+
+  const line = (r: ApplicantRow) => {
+    const s = r.students!;
+    return `${s.reg_no} | ${s.name} | CGPA ${s.cgpa ?? "-"} | ${s.email} | ${s.phone} | ${r.status}`;
+  };
+  const header = "Reg no | Name | CGPA | Email | Phone | Status";
+  const subject = `Applicants: ${job.title} at ${job.company}`;
+  const footer = `\n\nThe full list with resumes is in the dashboard, with an Excel download:\n${siteUrl()}/staff/jobs/${jobId}\n\nPlacement Cell, JJCET`;
+
+  const byDept = new Map<string, ApplicantRow[]>();
+  rows.forEach((r) => byDept.set(r.students!.department_id, [...(byDept.get(r.students!.department_id) ?? []), r]));
+
+  const mails: { job_id: string; recipient: string; subject: string; body: string }[] = [];
+  const seen = new Set<string>();
+  const add = (to: string | null | undefined, body: string) => {
+    const r = to?.trim().toLowerCase();
+    if (!r || seen.has(r)) return;
+    seen.add(r);
+    mails.push({ job_id: jobId, recipient: r, subject, body });
+  };
+
+  for (const [deptId, list] of byDept) {
+    const d = depts?.find((x) => x.id === deptId);
+    const body = `${list.length} ${d?.code ?? ""} student(s) have applied for ${job.title} at ${job.company}.\n\n${header}\n${list.map(line).join("\n")}${footer}`;
+    add(d?.hod_email, `Dear ${d?.hod_name ?? "Head of Department"},\n\n${body}`);
+    for (const p of (people ?? []).filter((p) => p.role === "staff" && p.department_id === deptId)) add(await emailOf(db, p.id), body);
+  }
+
+  const grouped = [...byDept.entries()].map(([deptId, list]) =>
+    `${depts?.find((x) => x.id === deptId)?.code ?? "Unknown"} (${list.length})\n${list.map(line).join("\n")}`).join("\n\n");
+  const adminBody = `${rows.length} student(s) have applied for ${job.title} at ${job.company}.\n\n${header}\n\n${grouped}`
+    + footer.replace("/staff/jobs/", "/admin/jobs/");
+  for (const p of (people ?? []).filter((p) => p.role === "admin")) add(await emailOf(db, p.id), adminBody);
+
+  await enqueue(mails);
+  await logAudit({ actor_id: me.id, action: "applicant_list_queued", entity: "job", entity_id: jobId, details: { applicants: rows.length, recipients: mails.length } });
+  revalidatePath(`/admin/jobs/${jobId}`);
+  redirect(`/admin/jobs/${jobId}?ok=listqueued`);
+}

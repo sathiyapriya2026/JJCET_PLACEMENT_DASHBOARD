@@ -8,8 +8,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
-  const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).single();
+  const { data: me } = await supabase.from("profiles").select("role, must_change_password").eq("id", user.id).single();
   if (!me || !["admin", "staff"].includes(me.role)) return new Response("Forbidden", { status: 403 });
+  if (me.must_change_password) return new Response("Change your password first", { status: 403 });
 
   const [{ data: job }, { data: apps }, { data: depts }] = await Promise.all([
     supabase.from("jobs").select("title, company").eq("id", id).maybeSingle(),
