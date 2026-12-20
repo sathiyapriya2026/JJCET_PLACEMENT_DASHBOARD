@@ -1,0 +1,30 @@
+import Link from "next/link";
+import { requireProfile } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+
+export default async function Jobs() {
+  await requireProfile("admin");
+  const supabase = await createClient();
+  const { data: jobs } = await supabase.from("jobs").select("id, title, company, deadline, emails_queued_at, created_at").order("created_at", { ascending: false });
+  return (
+    <>
+      <h1>Jobs</h1>
+      <p><Link href="/admin/jobs/new"><button type="button">Post a job</button></Link></p>
+      <div className="card">
+        <table>
+          <thead><tr><th>Company</th><th>Role</th><th>Last date</th><th>Emails</th></tr></thead>
+          <tbody>
+            {jobs?.map((j) => (
+              <tr key={j.id}>
+                <td><Link href={`/admin/jobs/${j.id}`}>{j.company}</Link></td><td>{j.title}</td>
+                <td>{j.deadline ? new Date(j.deadline).toLocaleDateString("en-IN") : "-"}</td>
+                <td>{j.emails_queued_at ? "Queued" : "Not sent"}</td>
+              </tr>
+            ))}
+            {!jobs?.length && <tr><td colSpan={4}>No jobs yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}

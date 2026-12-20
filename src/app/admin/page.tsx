@@ -4,18 +4,43 @@ import { createClient } from "@/lib/supabase/server";
 export default async function AdminHome() {
   await requireProfile("admin");
   const supabase = await createClient();
-  const [{ count: depts }, { count: staff }] = await Promise.all([
-    supabase.from("departments").select("*", { count: "exact", head: true }),
-    supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "staff"),
+  const n = async (table: "departments" | "jobs" | "students") =>
+    (await supabase.from(table).select("*", { count: "exact", head: true })).count ?? 0;
+  const cnt = async (status: string) => (await supabase.from("students").select("*", { count: "exact", head: true }).eq("status", status)).count ?? 0;
+  const appCnt = async (status: string) => (await supabase.from("applications").select("*", { count: "exact", head: true }).eq("status", status)).count ?? 0;
+  const [depts, jobs, students, active, placed, optedOut, applied, shortlisted, selected, pending, { data: depList }] = await Promise.all([
+    n("departments"), n("jobs"), n("students"), cnt("active"), cnt("placed"), cnt("opted_out"),
+    appCnt("applied"), appCnt("shortlisted"), appCnt("selected"),
+    supabase.from("edit_requests").select("*", { count: "exact", head: true }).eq("status", "pending").then((r) => r.count ?? 0),
+    supabase.from("departments").select("id, code").order("code"),
   ]);
+  const perDept = await Promise.all((depList ?? []).map(async (d) => {
+    const c = async (s?: string) => {
+      let q = supabase.from("students").select("*", { count: "exact", head: true }).eq("department_id", d.id);
+      if (s) q = q.eq("status", s);
+      return (await q).count ?? 0;
+    };
+    const [total, pl] = await Promise.all([c(), c("placed")]);
+    return { code: d.code, total, placed: pl };
+  }));
+  const tiles: [string, number][] = [
+    ["Departments", depts], ["Students", students], ["Active", active], ["Placed", placed], ["Opted out", optedOut],
+    ["Jobs posted", jobs], ["Applied", applied], ["Shortlisted", shortlisted], ["Selected", selected], ["Pending edit requests", pending],
+  ];
   return (
     <>
-      <h1>Admin</h1>
-      <div className="grid">
-        <div className="card"><h2>{depts ?? 0}</h2>Departments</div>
-        <div className="card"><h2>{staff ?? 0}</h2>Staff accounts</div>
+      <h1>Placement overview</h1>
+      <div className="grid">{tiles.map(([k, v]) => <div className="card" key={k}><h2>{v}</h2>{k}</div>)}</div>
+      <div className="card">
+        <h2>Placed by department</h2>
+        <table>
+          <thead><tr><th>Dept</th><th>Students</th><th>Placed</th><th>%</th></tr></thead>
+          <tbody>
+            {perDept.map((d) => <tr key={d.code}><td>{d.code}</td><td>{d.total}</td><td>{d.placed}</td><td>{d.total ? Math.round((d.placed / d.total) * 100) : 0}%</td></tr>)}
+            {!perDept.length && <tr><td colSpan={4}>No departments yet.</td></tr>}
+          </tbody>
+        </table>
       </div>
-      <p>Students, jobs and emails arrive in the next phases.</p>
     </>
   );
 }
