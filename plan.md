@@ -31,7 +31,7 @@ Columns, in order:
 | S.NO. | Ignored on import |
 | REG.NO. | Unique key and student login username |
 | NAME | Required |
-| DEPARTMENT | Must match a department code |
+| DEPARTMENT | Must match a department code: the numeric branch code (243, 104, 149, 205, 105, 106, 101, 103, 114, 631), read as text even when Excel stores it as a number |
 | SECTION | Optional |
 | EMAIL ID | Required, college email, used for notifications |
 | PHONE NUMBER | Required, 10 digits |
