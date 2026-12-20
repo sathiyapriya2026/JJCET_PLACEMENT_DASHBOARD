@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { eligibleStudents, criteriaOf } from "@/lib/eligibility";
 import { queueStats, smtpConfigured } from "@/lib/mail";
 import { queueJobEmails, retryFailedEmails } from "@/actions/jobs";
+import { queueApplicantList } from "@/actions/apply";
 import SendEmails from "@/components/SendEmails";
 import ApplicantsTable from "@/components/ApplicantsTable";
 
@@ -35,6 +36,8 @@ export default async function JobDetail({ params, searchParams }: { params: Prom
       <h1>{job.title} · {job.company}</h1>
       {ok === "queued" && <div className="msg ok">Emails queued. Use “Send queued emails” to send them.</div>}
       {error === "alreadyqueued" && <div className="msg err">Emails for this job were already queued.</div>}
+      {ok === "listqueued" && <div className="msg ok">Applicant list queued for the HODs, staff and admins. Use “Send queued emails” to send it.</div>}
+      {error === "noapplicants" && <div className="msg err">There are no applicants yet, so there is no list to send.</div>}
       <div className="card">
         <table><tbody>
           <tr><th style={{ width: 160 }}>Eligibility</th><td>{rules}{c.include_inactive && " · incl. placed/opted-out"}</td></tr>
@@ -54,10 +57,19 @@ export default async function JobDetail({ params, searchParams }: { params: Prom
             <p style={{ color: "var(--muted)", fontSize: 13 }}>Queues one email each for the {eligible.length} eligible students, the HODs and the staff of the targeted departments. Check your college’s daily send limit first.</p>
             <button type="submit">Queue emails for {eligible.length} students</button>
           </form>
-        ) : <SendEmails pending={stats.pending} />}
+        ) : null}
+        {(job.emails_queued_at || stats.pending > 0) && <SendEmails pending={stats.pending} />}
         {stats.failed > 0 && (
           <form action={retryFailedEmails}><input type="hidden" name="id" value={job.id} /><button type="submit" style={{ background: "var(--muted)" }}>Retry {stats.failed} failed</button></form>
         )}
+      </div>
+      <div className="card">
+        <h2>Send applicant list</h2>
+        <p style={{ color: "var(--muted)", fontSize: 13 }}>Emails the current applicants to each department&apos;s HOD and staff (their own department only) and the full list to every admin. You can send it again later, for example after the deadline.</p>
+        <form action={queueApplicantList}>
+          <input type="hidden" name="id" value={job.id} />
+          <button type="submit">Queue applicant list emails</button>
+        </form>
       </div>
       <ApplicantsTable jobId={job.id} />
     </>
