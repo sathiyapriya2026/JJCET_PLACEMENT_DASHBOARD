@@ -13,7 +13,7 @@ export const departmentSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z0-9&]{2,12}$/, "Use 2 to 12 capital letters, digits or &, e.g. CSE or AI&DS."),
+    .regex(/^[A-Z0-9&]{2,12}$/, "Use 2 to 12 digits or capital letters, e.g. 104."),
   name: z.string().trim().min(2, "Enter the department name.").max(120),
   hod_name: optionalText,
   hod_email: z
