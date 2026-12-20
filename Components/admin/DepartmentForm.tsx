@@ -39,7 +39,7 @@ export function DepartmentForm({ department, onSaved, onCancel }: Props) {
   return (
     <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
       {error && <Alert tone="error">{error}</Alert>}
-      <Input label="Code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} error={fieldErrors.code} hint="Short code used in the Excel sheet, e.g. CSE or AI&DS." required />
+      <Input label="Code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} error={fieldErrors.code} hint="Branch code used in the Excel sheet, e.g. 104." required />
       <Input label="Department name" value={name} onChange={(e) => setName(e.target.value)} error={fieldErrors.name} required />
       <Input label="HOD name" value={hodName} onChange={(e) => setHodName(e.target.value)} error={fieldErrors.hod_name} />
       <Input label="HOD email" type="email" value={hodEmail} onChange={(e) => setHodEmail(e.target.value)} error={fieldErrors.hod_email} hint="Gets JD notifications and applicant lists." />
