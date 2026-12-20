@@ -31,7 +31,7 @@ Columns, in order:
 | S.NO. | Ignored on import |
 | REG.NO. | Unique key and student login username |
 | NAME | Required |
-| DEPARTMENT | Must match a department code: the numeric branch code (243, 104, 149, 205, 105, 106, 101, 103, 114, 631), read as text even when Excel stores it as a number |
+| DEPARTMENT | Must match a department short name (AI&DS, CSE, CSE-CS, IT, EEE, ECE, AERO, CIVIL, MECH, MBA), ignoring case and extra spaces. Each department also keeps its numeric branch code (e.g. 104), which is part of the reg no; both are text |
 | SECTION | Optional |
 | EMAIL ID | Required, college email, used for notifications |
 | PHONE NUMBER | Required, 10 digits |
@@ -92,7 +92,7 @@ Columns, in order:
 - Show students the size limits and a link to a free compressor, since 300 KB is a tight limit for some resumes.
 
 ## 7. Data model (Supabase Postgres)
-- `departments` (id, code, name, hod_name, hod_email)
+- `departments` (id, code = short name, branch_code, name, hod_name, hod_email)
 - `profiles` (id, role, department_id, ...), linked to Supabase Auth
 - `students` (reg_no unique, name, department_id, section, email, phone, batch_year, tenth_pct, twelfth_pct, diploma_pct, cgpa, standing_arrears, history_arrears, certifications, status, photo_path, resume_path)
 - `edit_requests` (student_id, field, old_value, new_value, note, status, decided_by, decided_at, reject_reason)

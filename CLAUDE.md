@@ -22,7 +22,7 @@ Tables (Supabase Postgres). PK = primary key, UQ = unique, FK = foreign key.
 
 | Table | Keys | Main columns |
 |---|---|---|
-| `departments` | PK `id` (uuid), UQ `code` | name, hod_name, hod_email |
+| `departments` | PK `id` (uuid), UQ `code` (short name, e.g. CSE), UQ `branch_code` (e.g. 104, text) | name, hod_name, hod_email |
 | `profiles` | PK `id` = `auth.users.id`, FK `department_id` | role (`admin`/`staff`/`student`), full_name, must_change_password |
 | `students` | PK `id` (uuid), UQ `reg_no`, FK `department_id`, FK `profile_id` | name, section, email, phone, batch_year, tenth_pct, twelfth_pct, diploma_pct, cgpa, standing_arrears, history_arrears, certifications, status (`active`/`placed`/`opted_out`), photo_path, resume_path |
 | `edit_requests` | PK `id`, FK `student_id`, FK `decided_by` | field, old_value, new_value, note, status (`pending`/`approved`/`rejected`), decided_at, reject_reason |

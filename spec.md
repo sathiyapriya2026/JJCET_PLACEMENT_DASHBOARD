@@ -33,7 +33,7 @@ The contract between frontend and backend. Source of truth for features, student
 |---|---|---|---|---|
 | `reg_no` | REG.NO. | string | Required, unique, login username | No |
 | `name` | NAME | string | Required | Yes |
-| `department_code` | DEPARTMENT | string | Required, must match a department code (numeric branch code such as `104`, always handled as a string) and the uploader's department | No |
+| `department_code` | DEPARTMENT | string | Required, must match a department short name (`code`, e.g. `CSE`, `AI&DS`, `CSE-CS`), ignoring case and extra spaces, and the uploader's department | No |
 | `section` | SECTION | string or null | Optional | Yes |
 | `email` | EMAIL ID | string | Required, valid email (college) | Yes |
 | `phone` | PHONE NUMBER | string | Required, exactly 10 digits | Yes |
@@ -94,7 +94,7 @@ Role column: A = admin, S = staff (own department only), St = student (own data 
 | Method | Path | Role | Body | Returns |
 |---|---|---|---|---|
 | GET | `/api/departments` | A, S | none | `{ data: Department[] }` |
-| POST | `/api/departments` | A | `{ "code": "104", "name": "B.E. Computer Science and Engineering", "hod_name": "...", "hod_email": "..." }` | `201 { data: Department }` |
+| POST | `/api/departments` | A | `{ "code": "CSE", "branch_code": "104", "name": "B.E. Computer Science and Engineering", "hod_name": "...", "hod_email": "..." }` | `201 { data: Department }` |
 | PATCH | `/api/departments/:id` | A | any of the POST fields | `{ data: Department }` |
 
 ### Staff accounts (admin)
