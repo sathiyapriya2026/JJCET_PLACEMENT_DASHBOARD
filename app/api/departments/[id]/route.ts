@@ -4,7 +4,7 @@ import { departmentPatchSchema, uuidParam } from "@/lib/validation/accounts";
 import { audit } from "@/lib/audit";
 import type { Department } from "@/lib/types";
 
-const COLUMNS = "id, code, name, hod_name, hod_email, created_at, updated_at";
+const COLUMNS = "id, code, branch_code, name, hod_name, hod_email, created_at, updated_at";
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {

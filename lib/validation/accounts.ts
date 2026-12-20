@@ -13,7 +13,12 @@ export const departmentSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z0-9&]{2,12}$/, "Use 2 to 12 digits or capital letters, e.g. 104."),
+    .regex(/^[A-Z0-9&-]{2,12}$/, "Use 2 to 12 capital letters, digits, & or -, e.g. CSE or AI&DS."),
+  branch_code: z
+    .union([z.literal(""), z.string().trim().regex(/^[0-9]{3}$/, "Use the 3-digit branch code, e.g. 104.")])
+    .transform((v) => (v === "" ? null : v))
+    .nullable()
+    .optional(),
   name: z.string().trim().min(2, "Enter the department name.").max(120),
   hod_name: optionalText,
   hod_email: z
