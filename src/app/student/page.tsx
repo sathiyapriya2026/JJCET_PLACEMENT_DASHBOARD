@@ -8,7 +8,7 @@ import { EDITABLE_FIELDS } from "@/lib/students";
 const msgs: Record<string, string> = {
   nofile: "Choose a file first.",
   photosize: "Photo must be 20–50 KB.", phototype: "Photo must be a JPG or PNG image.",
-  resumesize: "Resume must be 300–500 KB.", resumetype: "Resume must be a PDF.",
+  resumesize: "Resume must be 1–300 KB.", resumetype: "Resume must be a PDF.",
   upload: "Upload failed. Try again.", pending: "You already have a pending request for that field.",
   badfield: "Choose a field to change.", nostudent: "No student record is linked to your login. Contact your department staff.",
 };
@@ -33,8 +33,8 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
         <h2>Photo and resume</h2>
         <FileUploadForm action={uploadPhoto} name="photo" label="Photo (JPG or PNG)" accept="image/jpeg,image/png" minKb={20} maxKb={50}
           hint="20–50 KB. Use a free image compressor if your photo is larger." />
-        <FileUploadForm action={uploadResume} name="resume" label="Resume (PDF)" accept="application/pdf" minKb={300} maxKb={500}
-          hint="300–500 KB, PDF only. It is renamed to Name_RegNo_Department.pdf automatically. Use a free PDF compressor if it is too large." />
+        <FileUploadForm action={uploadResume} name="resume" label="Resume (PDF)" accept="application/pdf" minKb={1} maxKb={300}
+          hint="1–300 KB, PDF only. It is renamed to Name_RegNo_Department.pdf automatically. Use a free PDF compressor if it is too large." />
       </div>
 
       <div className="card">
