@@ -30,7 +30,7 @@ export default async function StudentJobs({ searchParams }: { searchParams: Prom
             <p style={{ color: "var(--muted)", fontSize: 13 }}>Last date: {j.deadline ? new Date(j.deadline).toLocaleDateString("en-IN") : "not set"}</p>
             <p style={{ whiteSpace: "pre-wrap" }}>{j.description}</p>
             {status ? (
-              <p>Your application status: <strong>{status}</strong></p>
+              <p>Your application status: <span className={`pill ${status}`}>{status}</span></p>
             ) : closed ? (
               <p style={{ color: "var(--err)" }}>Applications closed.</p>
             ) : (

@@ -23,20 +23,20 @@ export default async function AdminHome() {
     const [total, pl] = await Promise.all([c(), c("placed")]);
     return { code: d.code, total, placed: pl };
   }));
-  const tiles: [string, number][] = [
-    ["Departments", depts], ["Students", students], ["Active", active], ["Placed", placed], ["Opted out", optedOut],
-    ["Jobs posted", jobs], ["Applied", applied], ["Shortlisted", shortlisted], ["Selected", selected], ["Pending edit requests", pending],
+  const tiles: [string, number, string][] = [
+    ["Students", students, ""], ["Active", active, ""], ["Placed", placed, "good"], ["Opted out", optedOut, "navy"], ["Departments", depts, "navy"],
+    ["Jobs posted", jobs, ""], ["Applied", applied, ""], ["Shortlisted", shortlisted, "warn"], ["Selected", selected, "good"], ["Pending edit requests", pending, pending ? "red" : "navy"],
   ];
   return (
     <>
       <h1>Placement overview</h1>
-      <div className="grid">{tiles.map(([k, v]) => <div className="card" key={k}><h2>{v}</h2>{k}</div>)}</div>
+      <div className="stats">{tiles.map(([k, v, tone]) => <div className={`stat ${tone}`} key={k}><b>{v}</b><span>{k}</span></div>)}</div>
       <div className="card">
         <h2>Placed by department</h2>
         <table>
           <thead><tr><th>Dept</th><th>Students</th><th>Placed</th><th>%</th></tr></thead>
           <tbody>
-            {perDept.map((d) => <tr key={d.code}><td>{d.code}</td><td>{d.total}</td><td>{d.placed}</td><td>{d.total ? Math.round((d.placed / d.total) * 100) : 0}%</td></tr>)}
+            {perDept.map((d) => <tr key={d.code}><td>{d.code}</td><td>{d.total}</td><td>{d.placed}</td><td><div className="bar" style={{ "--pct": `${d.total ? Math.round((d.placed / d.total) * 100) : 0}%` } as React.CSSProperties}><i /><em>{d.total ? Math.round((d.placed / d.total) * 100) : 0}%</em></div></td></tr>)}
             {!perDept.length && <tr><td colSpan={4}>No departments yet.</td></tr>}
           </tbody>
         </table>

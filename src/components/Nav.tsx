@@ -10,23 +10,24 @@ const links: Record<Profile["role"], [string, string][]> = {
 };
 
 const portal: Record<Profile["role"], string> = { admin: "Admin portal", staff: "Department staff portal", student: "Student portal" };
+const initials = (name: string) => name.replace(/[^A-Za-z. ]/g, "").split(/[ .]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
 
 export function Nav({ profile }: { profile: Profile }) {
   return (
-    <>
-      <header className="top">
-        <div className="bar">
-          <Link href={`/${profile.role}`} className="brand">
-            {/* eslint-disable-next-line @next/next/no-img-element -- small static logo, no optimisation needed */}
-            <img src="/jjcet-logo.png" alt="JJ College of Engineering and Technology" width={183} height={46} />
-            <span>Placement Cell<small>{portal[profile.role]}</small></span>
-          </Link>
-          <span className="sp" />
-          <span className="who">{profile.full_name} ({profile.role})</span>
-          <form action={logout}><button className="link" type="submit">Sign out</button></form>
-        </div>
-      </header>
+    <header className="side">
+      <Link href={`/${profile.role}`} className="brand">
+        <span className="logo-tile">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small static logo, no optimisation needed */}
+          <img src="/jjcet-logo.png" alt="JJ College of Engineering and Technology" width={183} height={46} />
+        </span>
+        <span className="portal">Placement Cell<small>{portal[profile.role]}</small></span>
+      </Link>
       <NavLinks links={links[profile.role]} />
-    </>
+      <div className="who">
+        <span className="avatar" aria-hidden="true">{initials(profile.full_name)}</span>
+        <span className="name">{profile.full_name}<small>{profile.role}</small></span>
+        <form action={logout}><button className="link" type="submit">Sign out</button></form>
+      </div>
+    </header>
   );
 }
