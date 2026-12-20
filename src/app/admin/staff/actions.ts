@@ -1,0 +1,45 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireProfile } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export async function createStaff(formData: FormData) {
+  const me = await requireProfile("admin");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const full_name = String(formData.get("full_name") ?? "").trim();
+  const department_id = String(formData.get("department_id") ?? "");
+  const password = String(formData.get("password") ?? "");
+  if (!email || !full_name || !department_id || password.length < 8) redirect("/admin/staff?error=invalid");
+
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  if (error || !data.user) redirect("/admin/staff?error=exists");
+
+  const { error: pErr } = await admin.from("profiles").insert({
+    id: data.user.id, role: "staff", department_id, full_name, must_change_password: true,
+  });
+  if (pErr) {
+    await admin.auth.admin.deleteUser(data.user.id); // roll back the orphan auth user
+    redirect("/admin/staff?error=failed");
+  }
+  await admin.from("audit_log").insert({
+    actor_id: me.id, action: "staff_created", entity: "profile", entity_id: data.user.id, details: { email, department_id },
+  });
+  revalidatePath("/admin/staff");
+  redirect("/admin/staff?ok=1");
+}
+
+export async function resetStaffPassword(formData: FormData) {
+  const me = await requireProfile("admin");
+  const id = String(formData.get("id") ?? "");
+  const password = String(formData.get("password") ?? "");
+  if (!id || password.length < 8) redirect("/admin/staff?error=invalid");
+
+  const admin = createAdminClient();
+  const { error } = await admin.auth.admin.updateUserById(id, { password });
+  if (error) redirect("/admin/staff?error=failed");
+  await admin.from("profiles").update({ must_change_password: true }).eq("id", id);
+  await admin.from("audit_log").insert({ actor_id: me.id, action: "password_reset", entity: "profile", entity_id: id });
+  redirect("/admin/staff?ok=1");
+}
