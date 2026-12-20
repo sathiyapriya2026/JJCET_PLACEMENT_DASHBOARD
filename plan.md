@@ -156,11 +156,11 @@ Each task belongs to one side. Frontend owns `app/` pages and `Components/`; bac
 - [x] `npm run build` passes; pushed to the `dev` branch.
 
 ### Backend tasks (`app/api/`, `lib/`, `supabase/`)
-- [ ] B1 (Phase 1): Supabase project; `lib/supabase/server.ts`, `lib/supabase/admin.ts`; env keys wired.
-- [ ] B2 (Phase 1): Migration for all tables in section 7, row-level security policies, private `photos` and `resumes` buckets; seed departments and one admin.
-- [ ] B3 (Phase 1): `lib/http.ts` response and error helpers, `lib/types.ts` shared types, `lib/auth.ts` (`requireUser`, `requireRole`), `lib/audit.ts`.
-- [ ] B4 (Phase 1): Auth endpoints: login (reg no or email), logout, change password, `/api/me`, forced password change, login rate limit.
-- [ ] B5 (Phase 1): Departments and staff accounts endpoints, password reset.
+- [x] B1 (Phase 1): Supabase project; `lib/supabase/server.ts`, `lib/supabase/admin.ts`; env keys wired.
+- [x] B2 (Phase 1): Migration for all tables in section 7, row-level security policies, private `photos` and `resumes` buckets; seed departments and one admin.
+- [x] B3 (Phase 1): `lib/http.ts` response and error helpers, `lib/types.ts` shared types, `lib/auth.ts` (`requireUser`, `requireRole`), `lib/audit.ts`.
+- [x] B4 (Phase 1): Auth endpoints: login (reg no or email), logout, change password, `/api/me`, forced password change, login rate limit.
+- [x] B5 (Phase 1): Departments and staff accounts endpoints, password reset.
 - [ ] B6 (Phase 2): Excel template download; import preview with lenient headers and row validation; chunked commit (250 rows); error report download.
 - [ ] B7 (Phase 2): Students list and detail with filters; student status update; student password reset.
 - [ ] B8 (Phase 2): Edit-request create, list, approve (updates profile), reject with reason; audit entries.
@@ -171,9 +171,9 @@ Each task belongs to one side. Frontend owns `app/` pages and `Components/`; bac
 - [ ] B13 (Phase 3): Applicant list, status update and Excel export; audit log and stats endpoints.
 
 ### Frontend tasks (`app/` pages, `Components/`)
-- [ ] F1 (Phase 1): Layout shell, navigation by role, `Components/ui/` base pieces (Button, Input, Table, Modal, Badge, Toast, FileDrop).
-- [ ] F2 (Phase 1): Login page, change-password page, role-based redirect after login, logout.
-- [ ] F3 (Phase 1): Admin: departments page (list, create, edit HOD) and staff accounts page (create, reset password, show temp password once).
+- [x] F1 (Phase 1): Layout shell, navigation by role, `Components/ui/` base pieces (Button, Input, Select, Table, Modal, Badge, Alert, Card, Spinner). FileDrop moves to F8; Alert covers toasts for now.
+- [x] F2 (Phase 1): Login page, change-password page, role-based redirect after login, logout.
+- [x] F3 (Phase 1): Admin: departments page (list, create, edit HOD) and staff accounts page (create, reset password, show temp password once).
 - [ ] F4 (Phase 2): Staff: Excel upload flow (choose batch, upload, preview changes and errors, confirm with chunked progress, download error report, template download).
 - [ ] F5 (Phase 2): Staff: student list with search and filters, student detail, status change, password reset.
 - [ ] F6 (Phase 2): Student: read-only profile page with "Request edit" per field; my requests list.
