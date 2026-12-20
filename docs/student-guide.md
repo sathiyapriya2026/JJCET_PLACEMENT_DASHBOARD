@@ -3,7 +3,7 @@
 ## Signing in
 1. Open the placement site and enter your **register number** as the username.
 2. Your starting password is also your register number. You are asked to choose a new password straight away. Pick one only you know.
-3. Forgot your password? Ask your department staff coordinator. They reset it to the college default and you choose a new one at your next sign-in.
+3. Forgot your password? Ask your department staff coordinator. They reset it to your register number and you choose a new one at your next sign-in.
 
 ## Your profile
 - Your academic details (CGPA, arrears, marks) are entered by your department. You cannot edit them directly.

@@ -18,7 +18,7 @@ Set a student to **Active**, **Placed** or **Opted out** in the list. Placed and
 **Requests** shows changes students asked for. Approve to apply the new value, or reject **with a reason** (a rejection needs a reason).
 
 ## Forgotten passwords
-Open the student, press **Reset password to default**. They must change it at next sign-in. Staff passwords are reset by the admin.
+Open the student, press **Reset password**. The password goes back to their register number and they must change it at next sign-in. Staff passwords are reset by the admin.
 
 ## Jobs and applicants
 - **Jobs** shows openings that include your department. Open one to see applicants, their resume link, and to set each applicant's status.
