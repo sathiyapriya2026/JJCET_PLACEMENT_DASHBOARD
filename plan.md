@@ -144,3 +144,42 @@ Columns, in order:
 - HOD names and emails for each of the 10 departments.
 - Whether a BATCH column will be added to the Excel sheet.
 - Target date for the pilot.
+
+## 11. Task lists
+Each task belongs to one side. Frontend owns `app/` pages and `components/`; backend owns `app/api/` and `lib/` (see `CLAUDE.md`). The API contract both sides build against is in `spec.md`. Phase numbers refer to section 8.
+
+### Task 0: Scaffold and tech docs (done)
+- [x] Next.js app with App Router, TypeScript and Tailwind CSS (create-next-app).
+- [x] Empty `components/` (frontend), `app/api/` and `lib/` (backend) folders.
+- [x] `CLAUDE.md` (stack, data and keys, folder ownership, coding rules), `components/CLAUDE.md`, `app/api/CLAUDE.md`.
+- [x] `spec.md` (features, student fields, API contract, errors) and `.env.example`.
+- [x] `npm run build` passes; pushed to the `dev` branch.
+
+### Backend tasks (`app/api/`, `lib/`, `supabase/`)
+- [ ] B1 (Phase 1): Supabase project; `lib/supabase/server.ts`, `lib/supabase/admin.ts`; env keys wired.
+- [ ] B2 (Phase 1): Migration for all tables in section 7, row-level security policies, private `photos` and `resumes` buckets; seed departments and one admin.
+- [ ] B3 (Phase 1): `lib/http.ts` response and error helpers, `lib/types.ts` shared types, `lib/auth.ts` (`requireUser`, `requireRole`), `lib/audit.ts`.
+- [ ] B4 (Phase 1): Auth endpoints: login (reg no or email), logout, change password, `/api/me`, forced password change, login rate limit.
+- [ ] B5 (Phase 1): Departments and staff accounts endpoints, password reset.
+- [ ] B6 (Phase 2): Excel template download; import preview with lenient headers and row validation; chunked commit (250 rows); error report download.
+- [ ] B7 (Phase 2): Students list and detail with filters; student status update; student password reset.
+- [ ] B8 (Phase 2): Edit-request create, list, approve (updates profile), reject with reason; audit entries.
+- [ ] B9 (Phase 2): Photo and resume upload with server-side type and size checks, resume rename, signed URLs.
+- [ ] B10 (Phase 3): Jobs CRUD, eligibility query and preview endpoint.
+- [ ] B11 (Phase 3): Email sender (Nodemailer), `email_queue`, worker route (50 per call, 3 retries), cron, notify endpoint, sent or failed report.
+- [ ] B12 (Phase 3): Apply endpoint (deadline, eligibility, duplicate checks), applicant notification to staff, HOD and admin.
+- [ ] B13 (Phase 3): Applicant list, status update and Excel export; audit log and stats endpoints.
+
+### Frontend tasks (`app/` pages, `components/`)
+- [ ] F1 (Phase 1): Layout shell, navigation by role, `components/ui/` base pieces (Button, Input, Table, Modal, Badge, Toast, FileDrop).
+- [ ] F2 (Phase 1): Login page, change-password page, role-based redirect after login, logout.
+- [ ] F3 (Phase 1): Admin: departments page (list, create, edit HOD) and staff accounts page (create, reset password, show temp password once).
+- [ ] F4 (Phase 2): Staff: Excel upload flow (choose batch, upload, preview changes and errors, confirm with chunked progress, download error report, template download).
+- [ ] F5 (Phase 2): Staff: student list with search and filters, student detail, status change, password reset.
+- [ ] F6 (Phase 2): Student: read-only profile page with "Request edit" per field; my requests list.
+- [ ] F7 (Phase 2): Staff: edit-request inbox with approve and reject (reason required).
+- [ ] F8 (Phase 2): Student: photo and resume upload with browser checks, size hints and compressor link.
+- [ ] F9 (Phase 3): Admin: JD form with eligibility rules, eligible-count preview and sample, send notifications, email report.
+- [ ] F10 (Phase 3): Student: eligible JDs list, JD detail, Apply (then open the external link), my applications with status.
+- [ ] F11 (Phase 3): Admin and staff: applicants per JD with filters, status update, Excel download.
+- [ ] F12 (Phase 3): Admin: audit log page and placement statistics dashboard.
