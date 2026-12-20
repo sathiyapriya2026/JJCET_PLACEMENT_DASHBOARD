@@ -46,7 +46,7 @@ export async function uploadResume(formData: FormData) {
   const { me, db, s } = await myStudent();
   const file = formData.get("resume");
   if (!(file instanceof File) || file.size === 0) redirect("/student?error=nofile");
-  if (file.size < 300 * KB || file.size > 500 * KB) redirect("/student?error=resumesize");
+  if (file.size < 1 * KB || file.size > 300 * KB) redirect("/student?error=resumesize");
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!startsWith(bytes, [0x25, 0x50, 0x44, 0x46])) redirect("/student?error=resumetype"); // %PDF
 
