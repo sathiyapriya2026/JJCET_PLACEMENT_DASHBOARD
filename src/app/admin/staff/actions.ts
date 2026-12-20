@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logAudit } from "@/lib/audit";
+import { defaultPassword } from "@/lib/defaults";
 
 export async function createStaff(formData: FormData) {
   const me = await requireProfile("admin");
@@ -32,8 +33,8 @@ export async function createStaff(formData: FormData) {
 export async function resetStaffPassword(formData: FormData) {
   const me = await requireProfile("admin");
   const id = String(formData.get("id") ?? "");
-  const password = String(formData.get("password") ?? "");
-  if (!id || password.length < 8) redirect("/admin/staff?error=invalid");
+  if (!id) redirect("/admin/staff?error=invalid");
+  const password = defaultPassword(); // every reset gives the default; the user must change it at next login
 
   const admin = createAdminClient();
   // Force-change first: if this fails, the old password is still untouched.

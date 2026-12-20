@@ -56,7 +56,7 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
       </div>
       <div className="card">
         <table>
-          <thead><tr><th>Name</th><th>Email</th><th>Dept</th><th>Reset password</th></tr></thead>
+          <thead><tr><th>Name</th><th>Email</th><th>Dept</th><th>Password</th></tr></thead>
           <tbody>
             {staff?.map((s) => (
               <tr key={s.id}>
@@ -64,10 +64,9 @@ export default async function Staff({ searchParams }: { searchParams: Promise<{ 
                 <td>{emailOf.get(s.id)}</td>
                 <td>{codeOf.get(s.department_id)}</td>
                 <td>
-                  <form action={resetStaffPassword} style={{ display: "flex", gap: 6 }}>
+                  <form action={resetStaffPassword}>
                     <input type="hidden" name="id" value={s.id} />
-                    <input name="password" minLength={8} required placeholder="New temp password" />
-                    <button type="submit" style={{ margin: 0 }}>Reset</button>
+                    <button type="submit" style={{ margin: 0 }}>Reset to default</button>
                   </form>
                 </td>
               </tr>
