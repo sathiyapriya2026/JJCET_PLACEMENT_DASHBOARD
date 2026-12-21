@@ -39,7 +39,7 @@ header.side .who form { grid-column:2; }
 header.side button.link { background:none; color:#d9defa; padding:0; margin:0; font-size:13px; font-weight:600; text-decoration:underline; box-shadow:none; }
 header.side button.link:hover { background:none; color:#fff; transform:none; }
 
-main { width:100%; max-width:1240px; padding:32px clamp(16px, 3.2vw, 44px) 56px; }
+main { width:100%; min-width:0; padding:32px clamp(16px, 2.6vw, 48px) 56px; }
 .shell > main { margin:0; }
 h1 { font-family:var(--font-display); font-size:30px; line-height:1.15; letter-spacing:-.015em; margin:0 0 22px; }
 h2 { font-family:var(--font-display); font-size:19px; line-height:1.25; margin:0 0 14px; letter-spacing:-.005em; }
