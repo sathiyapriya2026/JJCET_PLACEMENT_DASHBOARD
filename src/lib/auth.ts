@@ -8,7 +8,11 @@ export type Profile = {
   department_id: string | null;
   full_name: string;
   must_change_password: boolean;
+  /** Main admin. Absent until migration 0006 is applied, when every admin is treated as a main admin. */
+  is_super?: boolean;
 };
+
+export const isSuperAdmin = (p: Profile) => p.role === "admin" && p.is_super !== false;
 
 export const home = (role: Role) => `/${role}`;
 
@@ -34,4 +38,11 @@ export async function requireAnyRole(roles: Role[]): Promise<Profile> {
   if (profile.must_change_password) redirect("/change-password");
   if (!roles.includes(profile.role)) redirect(home(profile.role));
   return profile;
+}
+
+/** Pages and actions only the main admin may use: sub admin management and the audit log. */
+export async function requireSuperAdmin(): Promise<Profile> {
+  const me = await requireProfile("admin");
+  if (!isSuperAdmin(me)) redirect("/admin");
+  return me;
 }

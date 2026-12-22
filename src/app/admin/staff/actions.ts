@@ -37,6 +37,9 @@ export async function resetStaffPassword(formData: FormData) {
   const password = defaultPassword(); // every reset gives the default; the user must change it at next login
 
   const admin = createAdminClient();
+  // Only staff accounts: an admin must never be able to reset another admin's password.
+  const { data: target } = await admin.from("profiles").select("role").eq("id", id).maybeSingle();
+  if (target?.role !== "staff") redirect("/admin/staff?error=invalid");
   // Force-change first: if this fails, the old password is still untouched.
   const { error: flagErr } = await admin.from("profiles").update({ must_change_password: true }).eq("id", id);
   if (flagErr) redirect("/admin/staff?error=failed");
