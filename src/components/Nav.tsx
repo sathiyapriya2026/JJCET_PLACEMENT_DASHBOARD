@@ -4,7 +4,7 @@ import { isSuperAdmin, type Profile } from "@/lib/auth";
 import { NavLinks } from "@/components/NavLinks";
 
 const links: Record<Profile["role"], [string, string][]> = {
-  admin: [["/admin", "Home"], ["/admin/departments", "Departments"], ["/admin/staff", "Staff"], ["/admin/students", "Students"], ["/admin/eligibility", "Eligibility"], ["/admin/requests", "Requests"], ["/admin/jobs", "Jobs"]],
+  admin: [["/admin", "Home"], ["/admin/departments", "Departments"], ["/admin/staff", "Staff"], ["/admin/students", "Students"], ["/admin/eligibility", "Eligibility"], ["/admin/companies", "Companies"], ["/admin/requests", "Requests"], ["/admin/jobs", "Jobs"]],
   staff: [["/staff", "Home"], ["/staff/students", "Students"], ["/staff/requests", "Requests"], ["/staff/jobs", "Jobs"]],
   student: [["/student", "My profile"], ["/student/jobs", "Jobs"]],
 };

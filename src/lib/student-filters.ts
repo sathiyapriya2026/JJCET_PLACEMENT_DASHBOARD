@@ -1,4 +1,7 @@
 // Filters for the admin Eligibility page. The page and the Excel download share this so they always agree.
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { allOffers } from "@/lib/offers";
+
 export type RawParams = Record<string, string | string[] | undefined>;
 
 export type Filters = {
@@ -37,15 +40,9 @@ export function parseFilters(p: RawParams): Filters {
   };
 }
 
-/** Student ids that hold at least one offer (an application marked "selected"). */
-export async function studentsWithOffers(db: { from: (t: string) => any }): Promise<string[]> { // eslint-disable-line @typescript-eslint/no-explicit-any
-  const ids = new Set<string>();
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await db.from("applications").select("student_id").eq("status", "selected").range(from, from + 999);
-    if (error) throw new Error(error.message);
-    for (const r of data ?? []) ids.add(r.student_id);
-    if ((data?.length ?? 0) < 1000) return [...ids];
-  }
+/** Student ids that hold at least one offer (from a job or entered by hand). */
+export async function studentsWithOffers(db: SupabaseClient): Promise<string[]> {
+  return [...new Set((await allOffers(db)).map((o) => o.student_id))];
 }
 
 /** Adds every active filter to a students query. `offerIds` is needed only when the offers filter is set. */

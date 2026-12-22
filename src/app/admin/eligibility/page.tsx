@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { allOffers, groupByStudent } from "@/lib/offers";
 import { applyFilters, parseFilters, studentsWithOffers, SELECT, type RawParams } from "@/lib/student-filters";
 
 const PAGE = 50;
@@ -22,15 +23,8 @@ export default async function Eligibility({ searchParams }: { searchParams: Prom
   const sections = [...new Set(meta?.map((m) => m.section).filter(Boolean) as string[])].sort();
   const codeOf = new Map(depts?.map((d) => [d.id, d.code]));
 
-  const offers = new Map<string, string[]>();
   const ids = students?.map((s) => s.id) ?? [];
-  if (ids.length) {
-    const { data: sel } = await supabase.from("applications").select("student_id, jobs(company)").eq("status", "selected").in("student_id", ids);
-    for (const a of sel ?? []) {
-      const job = Array.isArray(a.jobs) ? a.jobs[0] : a.jobs;
-      offers.set(a.student_id, [...(offers.get(a.student_id) ?? []), job?.company ?? "Unknown"]);
-    }
-  }
+  const offers = ids.length ? groupByStudent(await allOffers(supabase, ids)) : new Map<string, string[]>();
 
   const active = Object.entries(raw).filter(([k, v]) => k !== "page" && (Array.isArray(v) ? v.some(Boolean) : v));
   const qs = (extra: Record<string, string> = {}) => {

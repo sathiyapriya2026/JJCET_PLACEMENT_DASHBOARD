@@ -70,6 +70,19 @@ td a { font-weight:600; text-decoration:none; } td a:hover { text-decoration:und
 .bar i::before { content:""; display:block; height:100%; width:var(--pct, 0%); border-radius:99px; background:linear-gradient(90deg, var(--brand), #4f6bff); }
 .bar em { font-style:normal; font-variant-numeric:tabular-nums; color:var(--muted); font-size:13px; min-width:34px; }
 
+/* Offers-by-department chart */
+.legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin:0 0 14px; padding:0; list-style:none; font-size:13px; color:var(--muted); }
+.legend li { display:flex; align-items:center; gap:6px; }
+.legend i { width:12px; height:12px; border-radius:4px; display:block; }
+.chart-row { display:grid; grid-template-columns:64px minmax(0,1fr) 64px; align-items:center; gap:10px; margin-bottom:8px; }
+.chart-label { font-weight:600; font-size:14px; }
+.chart-total { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; text-align:right; }
+.chart-track { background:#f6f8fd; border-radius:8px; }
+.chart-bar { display:flex; gap:2px; height:28px; min-width:36px; border-radius:8px; overflow:hidden; }
+.chart-bar span { display:grid; place-items:center; min-width:0; color:#fff; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+.chart-bar span.none { background:#e3e7f1; color:var(--muted); }
+tfoot th { position:static; background:#eef1fb; color:var(--ink); border-top:2px solid var(--line-strong); font-size:14px; }
+
 /* ---------- Forms ---------- */
 label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 5px; }
 input, select, textarea { width:100%; padding:10px 12px; border:1px solid var(--line-strong); border-radius:var(--radius-sm); font:inherit; color:var(--ink); background:#fff; transition:border-color .15s, box-shadow .15s; }
