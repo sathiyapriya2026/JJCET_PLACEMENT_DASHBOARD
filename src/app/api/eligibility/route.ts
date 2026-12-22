@@ -1,5 +1,6 @@
 import writeExcelFile from "write-excel-file/node";
 import { createClient } from "@/lib/supabase/server";
+import { allOffers, groupByStudent } from "@/lib/offers";
 import { applyFilters, parseFilters, studentsWithOffers, SELECT, type RawParams } from "@/lib/student-filters";
 
 // Excel download of the students that match the Eligibility page filters. Admin only.
@@ -24,16 +25,9 @@ export async function GET(req: Request) {
     rows.push(...((data ?? []) as unknown as Row[]));
     if ((data?.length ?? 0) < 1000) break;
   }
-  const [{ data: depts }, { data: sel }] = await Promise.all([
-    supabase.from("departments").select("id, code"),
-    supabase.from("applications").select("student_id, jobs(company)").eq("status", "selected").limit(10000),
-  ]);
+  const [{ data: depts }, allOfferRows] = await Promise.all([supabase.from("departments").select("id, code"), allOffers(supabase)]);
   const code = new Map(depts?.map((d) => [d.id, d.code]));
-  const offers = new Map<string, string[]>();
-  for (const a of sel ?? []) {
-    const job = Array.isArray(a.jobs) ? a.jobs[0] : a.jobs;
-    offers.set(a.student_id, [...(offers.get(a.student_id) ?? []), job?.company ?? "Unknown"]);
-  }
+  const offers = groupByStudent(allOfferRows);
 
   const head = ["Reg no", "Name", "Department", "Batch", "Section", "Email", "Phone", "10th %", "12th %", "Diploma %", "CGPA", "Standing arrears", "History arrears", "Certifications", "Status", "No of offers", "Companies placed", "Resume uploaded"]
     .map((value) => ({ value, fontWeight: "bold" as const }));

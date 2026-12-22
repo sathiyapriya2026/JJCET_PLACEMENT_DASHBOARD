@@ -1,5 +1,6 @@
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import OfferSummary from "@/components/OfferSummary";
 
 export default async function AdminHome() {
   await requireProfile("admin");
@@ -16,12 +17,13 @@ export default async function AdminHome() {
   ]);
   const perDept = await Promise.all((depList ?? []).map(async (d) => {
     const c = async (s?: string) => {
-      let q = supabase.from("students").select("*", { count: "exact", head: true }).eq("department_id", d.id);
+      // Strength leaves out students who opted out of placement.
+      let q = supabase.from("students").select("*", { count: "exact", head: true }).eq("department_id", d.id).neq("status", "opted_out");
       if (s) q = q.eq("status", s);
       return (await q).count ?? 0;
     };
     const [total, pl] = await Promise.all([c(), c("placed")]);
-    return { code: d.code, total, placed: pl };
+    return { id: d.id, code: d.code, total, placed: pl };
   }));
   const tiles: [string, number, string][] = [
     ["Students", students, ""], ["Active", active, ""], ["Placed", placed, "good"], ["Opted out", optedOut, "navy"], ["Departments", depts, "navy"],
@@ -41,6 +43,7 @@ export default async function AdminHome() {
           </tbody>
         </table>
       </div>
+      <OfferSummary depts={perDept.map(({ id, code, total }) => ({ id, code, total }))} />
     </>
   );
 }

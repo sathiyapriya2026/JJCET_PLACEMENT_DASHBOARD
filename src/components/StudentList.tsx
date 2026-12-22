@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { setStudentStatus } from "@/actions/students";
 import type { Profile } from "@/lib/auth";
+import { allOffers, groupByStudent } from "@/lib/offers";
 
 export type ListParams = { q?: string; dept?: string; batch?: string; status?: string; page?: string };
 const PAGE = 50;
@@ -26,16 +27,9 @@ export default async function StudentList({ me, base, params }: { me: Profile; b
   ]);
   const codeOf = new Map(depts?.map((d) => [d.id, d.code]));
 
-  // Offers = applications marked "selected" (set by staff on the job page). Row-level security keeps staff to their department.
-  const offers = new Map<string, string[]>();
+  // Offers = job applications marked "selected" plus offers entered by hand. Row-level security keeps staff to their department.
   const ids = students?.map((s) => s.id) ?? [];
-  if (ids.length) {
-    const { data: sel } = await supabase.from("applications").select("student_id, jobs(company)").eq("status", "selected").in("student_id", ids);
-    for (const a of sel ?? []) {
-      const job = Array.isArray(a.jobs) ? a.jobs[0] : a.jobs;
-      offers.set(a.student_id, [...(offers.get(a.student_id) ?? []), job?.company ?? "Unknown"]);
-    }
-  }
+  const offers = ids.length ? groupByStudent(await allOffers(supabase, ids)) : new Map<string, string[]>();
   const years = [...new Set(batches?.map((b) => b.batch_year))];
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
   const link = (p: number) => {
@@ -65,7 +59,7 @@ export default async function StudentList({ me, base, params }: { me: Profile; b
         <button type="submit" style={{ margin: 0 }}>Filter</button>
       </form>
       <table>
-        <thead><tr><th>Reg no</th><th>Name</th><th>Dept</th><th>Batch</th><th>CGPA</th><th>Arrears (S/H)</th><th>Status</th><th>No of Offers</th><th>Companies placed</th></tr></thead>
+        <thead><tr><th>Reg no</th><th>Name</th><th>Dept</th><th>Batch</th><th>CGPA</th><th>Arrears (S/H)</th><th>Status</th><th>No of Offers</th><th>Companies placed</th>{me.role === "admin" && <th>Edit</th>}</tr></thead>
         <tbody>
           {students?.map((s) => (
             <tr key={s.id}>
@@ -83,9 +77,10 @@ export default async function StudentList({ me, base, params }: { me: Profile; b
               </td>
               <td>{offers.get(s.id)?.length ?? 0}</td>
               <td>{offers.get(s.id)?.join(", ") ?? "-"}</td>
+              {me.role === "admin" && <td><Link href={`/admin/students/${s.id}/offers`}>Edit</Link></td>}
             </tr>
           ))}
-          {!students?.length && <tr><td colSpan={9}>No students found.</td></tr>}
+          {!students?.length && <tr><td colSpan={10}>No students found.</td></tr>}
         </tbody>
       </table>
       {pages > 1 && (
