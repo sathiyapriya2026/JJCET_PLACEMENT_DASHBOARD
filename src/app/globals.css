@@ -70,6 +70,13 @@ td a { font-weight:600; text-decoration:none; } td a:hover { text-decoration:und
 .bar i::before { content:""; display:block; height:100%; width:var(--pct, 0%); border-radius:99px; background:linear-gradient(90deg, var(--brand), #4f6bff); }
 .bar em { font-style:normal; font-variant-numeric:tabular-nums; color:var(--muted); font-size:13px; min-width:34px; }
 
+/* Batch summary tiles: a navy header band over a white body, like the college results panel */
+.kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; }
+.kpi { display:flex; flex-direction:column; border:1px solid var(--line-strong); border-radius:14px; overflow:hidden; background:#fff; box-shadow:var(--shadow); }
+.kpi span { display:grid; place-items:center; text-align:center; min-height:56px; padding:8px 12px; background:linear-gradient(180deg, var(--brand), var(--brand-dark)); color:#fff; font-weight:600; font-size:14px; line-height:1.25; }
+.kpi b { display:block; padding:14px 12px 2px; text-align:center; font-family:var(--font-display); font-weight:800; font-size:34px; line-height:1.1; letter-spacing:-.02em; color:var(--red); font-variant-numeric:tabular-nums; }
+.kpi small { padding:0 12px 14px; text-align:center; color:var(--muted); font-size:13px; min-height:30px; }
+
 /* Offers-by-department chart */
 .legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin:0 0 14px; padding:0; list-style:none; font-size:13px; color:var(--muted); }
 .legend li { display:flex; align-items:center; gap:6px; }

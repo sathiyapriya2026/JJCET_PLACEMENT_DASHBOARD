@@ -1,12 +1,18 @@
 "use client";
 import { useState } from "react";
-import { createJob, previewEligible } from "@/actions/jobs";
+import { createJob, previewEligible, updateJob } from "@/actions/jobs";
 
 type Dept = { id: string; code: string };
+export type JobInitial = {
+  id: string; title: string; company: string; description: string; apply_link: string; deadline: string;
+  send_to_all: boolean; batch_years: number[]; department_ids: string[];
+  min_cgpa: string; max_standing_arrears: string; max_history_arrears: string; include_inactive: boolean;
+};
 type Preview = { count: number; byDept: { code: string; count: number }[]; sample: string[] };
 
-export default function JobForm({ depts, years }: { depts: Dept[]; years: number[] }) {
-  const [f, setF] = useState({
+export default function JobForm({ depts, years, initial }: { depts: Dept[]; years: number[]; initial?: JobInitial }) {
+  const editing = !!initial;
+  const [f, setF] = useState(initial ?? {
     title: "", company: "", description: "", apply_link: "", deadline: "",
     send_to_all: false, batch_years: [] as number[], department_ids: [] as string[],
     min_cgpa: "", max_standing_arrears: "", max_history_arrears: "", include_inactive: false,
@@ -32,7 +38,8 @@ export default function JobForm({ depts, years }: { depts: Dept[]; years: number
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
     try {
-      const r = await createJob({ ...criteria(), title: f.title, company: f.company, description: f.description, apply_link: f.apply_link, deadline: f.deadline });
+      const input = { ...criteria(), title: f.title, company: f.company, description: f.description, apply_link: f.apply_link, deadline: f.deadline };
+      const r = initial ? await updateJob(initial.id, input) : await createJob(input);
       if (r?.error) setErr(r.error); // on success the action redirects
     } catch (x) {
       if (x instanceof Error && x.message === "NEXT_REDIRECT") throw x;
@@ -97,8 +104,8 @@ export default function JobForm({ depts, years }: { depts: Dept[]; years: number
       </div>
 
       {err && <div className="msg err">{err}</div>}
-      <button type="submit" disabled={busy || !preview} title={preview ? "" : "Preview the eligible students first"}>Create job</button>
-      {!preview && <small style={{ color: "var(--muted)", marginLeft: 8 }}>Run the preview first to check who will be eligible.</small>}
+      <button type="submit" disabled={busy || (!editing && !preview)} title={editing || preview ? "" : "Preview the eligible students first"}>{editing ? "Save changes" : "Create job"}</button>
+      {!editing && !preview && <small style={{ color: "var(--muted)", marginLeft: 8 }}>Run the preview first to check who will be eligible.</small>}
     </form>
   );
 }

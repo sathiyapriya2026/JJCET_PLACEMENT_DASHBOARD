@@ -39,8 +39,8 @@ export async function previewEligible(c: Criteria) {
   };
 }
 
-export async function createJob(input: JobInput): Promise<{ error: string }> {
-  const me = await requireProfile("admin");
+/** Checks a job form and returns the row to save, or the message to show. */
+function jobRow(input: JobInput): { error: string } | { row: Record<string, unknown> } {
   const title = input.title?.trim(), company = input.company?.trim();
   if (!title || !company) return { error: "Title and company are required." };
   const link = input.apply_link?.trim();
@@ -48,16 +48,51 @@ export async function createJob(input: JobInput): Promise<{ error: string }> {
   const c = clean(input);
   if (!c.send_to_all && !c.batch_years && !c.department_ids && c.min_cgpa == null && c.max_standing_arrears == null && c.max_history_arrears == null)
     return { error: "Choose some eligibility rules, or tick “All students”." };
+  return {
+    row: {
+      title, company, description: input.description?.trim() || null, apply_link: link || null,
+      deadline: input.deadline ? new Date(`${input.deadline}T23:59:59+05:30`).toISOString() : null, ...c,
+    },
+  };
+}
 
-  const { data, error } = await createAdminClient().from("jobs").insert({
-    title, company, description: input.description?.trim() || null, apply_link: link || null,
-    deadline: input.deadline ? new Date(`${input.deadline}T23:59:59+05:30`).toISOString() : null,
-    created_by: me.id, ...c,
-  }).select("id").single();
+export async function createJob(input: JobInput): Promise<{ error: string }> {
+  const me = await requireProfile("admin");
+  const v = jobRow(input);
+  if ("error" in v) return v;
+  const { data, error } = await createAdminClient().from("jobs").insert({ ...v.row, created_by: me.id }).select("id").single();
   if (error) return { error: "Could not save the job." };
-  await logAudit({ actor_id: me.id, action: "job_created", entity: "job", entity_id: data.id, details: { title, company } });
+  await logAudit({ actor_id: me.id, action: "job_created", entity: "job", entity_id: data.id, details: { title: v.row.title, company: v.row.company } });
   revalidatePath("/admin/jobs");
   redirect(`/admin/jobs/${data.id}`);
+}
+
+/** Saves changes to a posted job. Mails already queued or sent are not touched, and existing applications stay. */
+export async function updateJob(id: string, input: JobInput): Promise<{ error: string }> {
+  const me = await requireProfile("admin");
+  const v = jobRow(input);
+  if ("error" in v) return v;
+  const { data, error } = await createAdminClient().from("jobs").update(v.row).eq("id", id).select("id").maybeSingle();
+  if (error || !data) return { error: "Could not save the changes." };
+  await logAudit({ actor_id: me.id, action: "job_edited", entity: "job", entity_id: id, details: { title: v.row.title, company: v.row.company } });
+  revalidatePath("/admin/jobs");
+  revalidatePath(`/admin/jobs/${id}`);
+  redirect(`/admin/jobs/${id}?ok=updated`);
+}
+
+/** Deletes a job with its applications and any emails still waiting in the queue. */
+export async function deleteJob(formData: FormData) {
+  const me = await requireProfile("admin");
+  const id = String(formData.get("id") ?? "");
+  const db = createAdminClient();
+  const { data: job } = await db.from("jobs").select("title, company").eq("id", id).maybeSingle();
+  if (!job) redirect("/admin/jobs");
+  const { error } = await db.from("jobs").delete().eq("id", id);
+  if (error) redirect(`/admin/jobs/${id}?error=deletefailed`);
+  await logAudit({ actor_id: me.id, action: "job_deleted", entity: "job", entity_id: id, details: { title: job.title, company: job.company } });
+  revalidatePath("/admin/jobs");
+  revalidatePath("/admin/companies");
+  redirect("/admin/jobs?ok=deleted");
 }
 
 /** Puts the announcement mails for a job in the queue: eligible students, the HODs and the staff of the targeted departments. */
