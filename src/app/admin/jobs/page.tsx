@@ -3,9 +3,12 @@ import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function Jobs() {
-  await requireProfile("admin");
   const supabase = await createClient();
-  const { data: jobs } = await supabase.from("jobs").select("id, title, company, deadline, emails_queued_at, created_at").order("created_at", { ascending: false });
+  // The access check runs alongside the query; the page redirects before showing anything if it fails.
+  const [, { data: jobs }] = await Promise.all([
+    requireProfile("admin"),
+    supabase.from("jobs").select("id, title, company, deadline, emails_queued_at, created_at").order("created_at", { ascending: false }),
+  ]);
   return (
     <>
       <h1>Jobs</h1>

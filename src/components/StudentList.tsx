@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { setStudentStatus } from "@/actions/students";
-import type { Profile } from "@/lib/auth";
+import { requireProfile } from "@/lib/auth";
 import { allOffers, groupByStudent } from "@/lib/offers";
 
 export type ListParams = { q?: string; dept?: string; batch?: string; status?: string; page?: string };
 const PAGE = 50;
 
-export default async function StudentList({ me, base, params }: { me: Profile; base: string; params: ListParams }) {
+export default async function StudentList({ role, base, params }: { role: "admin" | "staff"; base: string; params: ListParams }) {
   const supabase = await createClient(); // row-level security limits staff to their department
   const page = Math.max(1, Number(params.page) || 1);
   let q = supabase
@@ -16,20 +16,23 @@ export default async function StudentList({ me, base, params }: { me: Profile; b
     .order("reg_no").range((page - 1) * PAGE, page * PAGE - 1);
   const term = params.q?.trim().replace(/[%,()]/g, "");
   if (term) q = q.or(`reg_no.ilike.%${term}%,name.ilike.%${term}%,email.ilike.%${term}%`);
-  if (params.dept && me.role === "admin") q = q.eq("department_id", params.dept);
+  if (params.dept && role === "admin") q = q.eq("department_id", params.dept);
   if (params.batch) q = q.eq("batch_year", Number(params.batch));
   if (params.status) q = q.eq("status", params.status);
 
-  const [{ data: students, count }, { data: depts }, { data: batches }] = await Promise.all([
+  // The access check runs alongside the queries; the page redirects before showing anything if it fails.
+  const [, { data: students, count }, { data: depts }, { data: batches }, offerRows] = await Promise.all([
+    requireProfile(role),
     q,
     supabase.from("departments").select("id, code").order("code"),
     supabase.from("students").select("batch_year").order("batch_year", { ascending: false }).limit(2000),
+    allOffers(supabase), // fetched alongside the page, so no second round trip
   ]);
   const codeOf = new Map(depts?.map((d) => [d.id, d.code]));
 
   // Offers = job applications marked "selected" plus offers entered by hand. Row-level security keeps staff to their department.
-  const ids = students?.map((s) => s.id) ?? [];
-  const offers = ids.length ? groupByStudent(await allOffers(supabase, ids)) : new Map<string, string[]>();
+  const shown = new Set(students?.map((s) => s.id));
+  const offers = groupByStudent(offerRows.filter((o) => shown.has(o.student_id)));
   const years = [...new Set(batches?.map((b) => b.batch_year))];
   const pages = Math.max(1, Math.ceil((count ?? 0) / PAGE));
   const link = (p: number) => {
@@ -42,7 +45,7 @@ export default async function StudentList({ me, base, params }: { me: Profile; b
       <h2>Students ({count ?? 0})</h2>
       <form method="get" className="grid" style={{ marginBottom: 12 }}>
         <input name="q" defaultValue={params.q} placeholder="Search reg no, name, email" />
-        {me.role === "admin" && (
+        {role === "admin" && (
           <select name="dept" defaultValue={params.dept ?? ""}>
             <option value="">All departments</option>
             {depts?.map((d) => <option key={d.id} value={d.id}>{d.code}</option>)}
@@ -59,7 +62,7 @@ export default async function StudentList({ me, base, params }: { me: Profile; b
         <button type="submit" style={{ margin: 0 }}>Filter</button>
       </form>
       <table>
-        <thead><tr><th>Reg no</th><th>Name</th><th>Dept</th><th>Batch</th><th>CGPA</th><th>Arrears (S/H)</th><th>Status</th><th>No of Offers</th><th>Companies placed</th>{me.role === "admin" && <th>Edit</th>}</tr></thead>
+        <thead><tr><th>Reg no</th><th>Name</th><th>Dept</th><th>Batch</th><th>CGPA</th><th>Arrears (S/H)</th><th>Status</th><th>No of Offers</th><th>Companies placed</th>{role === "admin" && <th>Edit</th>}</tr></thead>
         <tbody>
           {students?.map((s) => (
             <tr key={s.id}>
@@ -77,7 +80,7 @@ export default async function StudentList({ me, base, params }: { me: Profile; b
               </td>
               <td>{offers.get(s.id)?.length ?? 0}</td>
               <td>{offers.get(s.id)?.join(", ") ?? "-"}</td>
-              {me.role === "admin" && <td><Link href={`/admin/students/${s.id}/offers`}>Edit</Link></td>}
+              {role === "admin" && <td><Link href={`/admin/students/${s.id}/offers`}>Edit</Link></td>}
             </tr>
           ))}
           {!students?.length && <tr><td colSpan={10}>No students found.</td></tr>}

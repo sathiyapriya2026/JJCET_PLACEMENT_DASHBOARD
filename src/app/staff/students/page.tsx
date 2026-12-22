@@ -17,7 +17,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
     <>
       <h1>Students</h1>
       <UploadStudents defaultBatch={new Date().getFullYear() + 1} deptCode={dept} />
-      <StudentList me={me} base="/staff" params={params} />
+      <StudentList role="staff" base="/staff" params={params} />
     </>
   );
 }
