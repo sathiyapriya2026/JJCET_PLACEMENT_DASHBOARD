@@ -2,32 +2,39 @@ import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { allOffers } from "@/lib/offers";
 import OfferSummary from "@/components/OfferSummary";
+import BatchSummary, { type JobLite } from "@/components/BatchSummary";
 
-type Slim = { department_id: string; status: string };
+type Slim = { department_id: string; status: string; batch_year: number };
 
-export default async function AdminHome() {
+export default async function AdminHome({ searchParams }: { searchParams: Promise<{ batch?: string }> }) {
+  const { batch: batchParam } = await searchParams;
   const supabase = await createClient();
   const head = (table: "jobs" | "edit_requests" | "applications", status?: string) => {
     const q = supabase.from(table).select("*", { count: "exact", head: true });
     return (status ? q.eq("status", status) : table === "edit_requests" ? q.eq("status", "pending") : q).then((r) => r.count ?? 0);
   };
   // Everything is requested at once: about one round trip to the database instead of several in a row.
-  const firstPage = supabase.from("students").select("department_id, status", { count: "exact" }).order("id").range(0, 999);
+  const firstPage = supabase.from("students").select("department_id, status, batch_year", { count: "exact" }).order("id").range(0, 999);
   // The access check runs alongside the queries; the page redirects before anything is shown if it fails.
-  const [, first, depList, jobs, applied, shortlisted, selected, pending, offers] = await Promise.all([
+  const [, first, depList, jobs, applied, shortlisted, selected, pending, offers, jobRows] = await Promise.all([
     requireProfile("admin"), firstPage, supabase.from("departments").select("id, code").order("code").then((r) => r.data ?? []),
     head("jobs"), head("applications", "applied"), head("applications", "shortlisted"), head("applications", "selected"), head("edit_requests"),
     allOffers(supabase),
+    supabase.from("jobs").select("company, batch_years, send_to_all").then((r) => (r.data ?? []) as JobLite[]),
   ]);
   const students: Slim[] = [...(first.data ?? [])];
   const total = first.count ?? students.length;
   if (total > 1000) {
     const rest = await Promise.all(
       Array.from({ length: Math.ceil(total / 1000) - 1 }, (_, i) =>
-        supabase.from("students").select("department_id, status").order("id").range((i + 1) * 1000, (i + 1) * 1000 + 999).then((r) => r.data ?? [])),
+        supabase.from("students").select("department_id, status, batch_year").order("id").range((i + 1) * 1000, (i + 1) * 1000 + 999).then((r) => r.data ?? [])),
     );
     students.push(...rest.flat());
   }
+
+  const batches = [...new Set(students.map((x) => x.batch_year))].sort((a, b) => b - a);
+  // Default to the latest batch; "?batch=" (empty) shows all batches together.
+  const batch = batchParam === undefined ? batches[0] ?? null : Number(batchParam) || null;
 
   const by = (s: string) => students.filter((x) => x.status === s).length;
   const active = by("active"), placed = by("placed"), optedOut = by("opted_out");
@@ -44,6 +51,7 @@ export default async function AdminHome() {
     <>
       <h1>Placement overview</h1>
       <div className="stats">{tiles.map(([k, v, tone]) => <div className={`stat ${tone}`} key={k}><b>{v}</b><span>{k}</span></div>)}</div>
+      <BatchSummary students={students} offers={offers} jobs={jobRows} batches={batches} batch={batch} />
       <div className="card">
         <h2>Placed by department</h2>
         <table>

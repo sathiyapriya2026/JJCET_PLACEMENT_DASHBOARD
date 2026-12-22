@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type OfferRow = { student_id: string; company: string; department_id: string; status: string };
+export type OfferRow = { student_id: string; company: string; department_id: string; status: string; batch_year: number; package_lpa?: number | null };
 
 /**
  * Every offer: applications marked "selected" on a job, plus offers entered by hand (student_offers).
@@ -13,20 +13,25 @@ export async function allOffers(db: SupabaseClient, ids?: string[]): Promise<Off
   const read = async (source: "applications" | "student_offers"): Promise<OfferRow[]> => {
     const out: OfferRow[] = [];
     for (let from = 0; ; from += 1000) {
-      let q = source === "applications"
-        ? db.from("applications").select("student_id, jobs(company), students(department_id, status)").eq("status", "selected")
-        : db.from("student_offers").select("student_id, company, students(department_id, status)");
-      if (ids) q = q.in("student_id", ids);
-      const { data, error } = await q.order("student_id").range(from, from + 999);
+      const run = (cols: string) => {
+        let q = source === "applications"
+          ? db.from("applications").select("student_id, jobs(company), students(department_id, status, batch_year)").eq("status", "selected")
+          : db.from("student_offers").select(cols);
+        if (ids) q = q.in("student_id", ids);
+        return q.order("student_id").range(from, from + 999);
+      };
+      let { data, error } = await run("student_id, company, package_lpa, students(department_id, status, batch_year)");
+      // Migration 0008 (package) may not be run yet: read the offers without it.
+      if (error && source === "student_offers") ({ data, error } = await run("student_id, company, students(department_id, status, batch_year)"));
       if (error) {
         if (source === "student_offers") return out; // table not created yet
         throw new Error(error.message);
       }
       for (const r of (data ?? []) as unknown as Record<string, unknown>[]) {
-        const st = one(r.students as { department_id: string; status: string } | null);
+        const st = one(r.students as { department_id: string; status: string; batch_year: number } | null);
         if (!st) continue;
         const company = source === "applications" ? one(r.jobs as { company: string } | null)?.company : (r.company as string);
-        out.push({ student_id: r.student_id as string, company: company ?? "Unknown", department_id: st.department_id, status: st.status });
+        out.push({ student_id: r.student_id as string, company: company ?? "Unknown", department_id: st.department_id, status: st.status, batch_year: st.batch_year, package_lpa: r.package_lpa == null ? null : Number(r.package_lpa) });
       }
       if ((data?.length ?? 0) < 1000) return out;
     }
@@ -35,9 +40,12 @@ export async function allOffers(db: SupabaseClient, ids?: string[]): Promise<Off
   return out;
 }
 
-/** student id -> company names. */
+/** "TCS (4.5 LPA)", or just the company when no package is recorded. */
+export const offerLabel = (o: Pick<OfferRow, "company" | "package_lpa">) => (o.package_lpa != null ? `${o.company} (${o.package_lpa} LPA)` : o.company);
+
+/** student id -> offers as "Company (package LPA)". */
 export function groupByStudent(rows: OfferRow[]): Map<string, string[]> {
   const m = new Map<string, string[]>();
-  for (const r of rows) m.set(r.student_id, [...(m.get(r.student_id) ?? []), r.company]);
+  for (const r of rows) m.set(r.student_id, [...(m.get(r.student_id) ?? []), offerLabel(r)]);
   return m;
 }

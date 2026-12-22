@@ -5,7 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { eligibleStudents, criteriaOf } from "@/lib/eligibility";
 import { queueStats, smtpConfigured } from "@/lib/mail";
-import { queueJobEmails, retryFailedEmails } from "@/actions/jobs";
+import { deleteJob, queueJobEmails, retryFailedEmails } from "@/actions/jobs";
+import { ConfirmForm } from "@/components/ConfirmForm";
 import { queueApplicantList } from "@/actions/apply";
 import SendEmails from "@/components/SendEmails";
 import ApplicantsTable from "@/components/ApplicantsTable";
@@ -21,10 +22,12 @@ export default async function JobDetail({ params, searchParams }: { params: Prom
   const { data: job } = await supabase.from("jobs").select("*").eq("id", id).maybeSingle();
   if (!job) notFound();
   const c = criteriaOf(job);
-  const [{ data: depts }, eligible, stats] = await Promise.all([
+  const [{ data: depts }, eligible, stats, applicantCount, offerCount] = await Promise.all([
     supabase.from("departments").select("id, code"),
     eligibleStudents(createAdminClient(), c),
     queueStats(id),
+    supabase.from("applications").select("*", { count: "exact", head: true }).eq("job_id", id).then((r) => r.count ?? 0),
+    supabase.from("applications").select("*", { count: "exact", head: true }).eq("job_id", id).eq("status", "selected").then((r) => r.count ?? 0),
   ]);
   const names = c.department_ids?.map((d) => depts?.find((x) => x.id === d)?.code).filter(Boolean).join(", ");
   const rules = c.send_to_all ? "All students" : [
@@ -37,6 +40,18 @@ export default async function JobDetail({ params, searchParams }: { params: Prom
     <>
       <p><Link href="/admin/jobs">← Jobs</Link></p>
       <h1>{job.title} · {job.company}</h1>
+      {ok === "updated" && <div className="msg ok">Job updated.</div>}
+      {error === "deletefailed" && <div className="msg err">Could not delete the job. Try again.</div>}
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "-8px 0 18px" }}>
+        <Link href={`/admin/jobs/${job.id}/edit`}><button type="button" style={{ margin: 0 }}>Edit job</button></Link>
+        <ConfirmForm
+          action={deleteJob}
+          message={`Delete “${job.title} · ${job.company}”? This also removes ${applicantCount} ${applicantCount === 1 ? "application" : "applications"}${offerCount ? ` and ${offerCount} ${offerCount === 1 ? "offer" : "offers"} (students marked Selected)` : ""}, and any emails still waiting to be sent. This cannot be undone.`}
+        >
+          <input type="hidden" name="id" value={job.id} />
+          <button type="submit" style={{ margin: 0, background: "var(--err)" }}>Delete job</button>
+        </ConfirmForm>
+      </div>
       {ok === "queued" && <div className="msg ok">Emails queued. Use “Send queued emails” to send them.</div>}
       {error === "alreadyqueued" && <div className="msg err">Emails for this job were already queued.</div>}
       {ok === "listqueued" && <div className="msg ok">Applicant list queued for the HODs, staff and admins. Use “Send queued emails” to send it.</div>}
