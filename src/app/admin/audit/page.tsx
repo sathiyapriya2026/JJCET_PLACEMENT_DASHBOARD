@@ -1,8 +1,8 @@
-import { requireProfile } from "@/lib/auth";
+import { requireSuperAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function Audit() {
-  await requireProfile("admin");
+  await requireSuperAdmin();
   const supabase = await createClient();
   const { data: rows } = await supabase.from("audit_log").select("*").order("id", { ascending: false }).limit(200);
   const actorIds = [...new Set(rows?.map((r) => r.actor_id).filter(Boolean))] as string[];
