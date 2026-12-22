@@ -6,10 +6,10 @@ import { allOffers } from "@/lib/offers";
 type Company = { key: string; name: string; offers: number; students: Set<string>; byDept: Map<string, number> };
 
 export default async function Companies({ searchParams }: { searchParams: Promise<{ q?: string; company?: string }> }) {
-  await requireProfile("admin"); // main admin and sub admins
   const { q, company: open } = await searchParams;
   const supabase = await createClient();
-  const [offers, { data: depts }] = await Promise.all([allOffers(supabase), supabase.from("departments").select("id, code").order("code")]);
+  // Main admin and sub admins. The access check runs alongside the queries.
+  const [, offers, { data: depts }] = await Promise.all([requireProfile("admin"), allOffers(supabase), supabase.from("departments").select("id, code").order("code")]);
 
   // One company however it is typed: "TCS", "tcs " and "Tcs" are the same row.
   const companies = new Map<string, Company>();

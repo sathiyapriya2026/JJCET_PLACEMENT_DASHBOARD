@@ -4,10 +4,10 @@ import Link from "next/link";
 import { saveDepartment, updateDepartment } from "./actions";
 
 export default async function Departments({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string; edit?: string }> }) {
-  await requireProfile("admin");
   const { error, ok, edit } = await searchParams;
   const supabase = await createClient();
-  const { data: depts } = await supabase.from("departments").select("*").order("code");
+  // The access check runs alongside the query; the page redirects before showing anything if it fails.
+  const [, { data: depts }] = await Promise.all([requireProfile("admin"), supabase.from("departments").select("*").order("code")]);
   const editing = edit ? depts?.find((d) => d.id === edit) : undefined;
   return (
     <>

@@ -2,29 +2,32 @@ import Link from "next/link";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { allOffers, groupByStudent } from "@/lib/offers";
-import { applyFilters, parseFilters, studentsWithOffers, SELECT, type RawParams } from "@/lib/student-filters";
+import { applyFilters, parseFilters, SELECT, type RawParams } from "@/lib/student-filters";
 
 const PAGE = 50;
 
 export default async function Eligibility({ searchParams }: { searchParams: Promise<RawParams> }) {
-  await requireProfile("admin");
   const raw = await searchParams;
   const f = parseFilters(raw);
   const page = Math.max(1, Number(Array.isArray(raw.page) ? raw.page[0] : raw.page) || 1);
   const supabase = await createClient();
 
-  const offerIds = f.offers ? await studentsWithOffers(supabase) : [];
-  const [{ data: students, count }, { data: depts }, { data: meta }] = await Promise.all([
+  // One read of all offers serves both the "has offers" filter and the Offers column. It runs alongside the other queries.
+  const offersP = allOffers(supabase);
+  const offerIds = f.offers ? [...new Set((await offersP).map((o) => o.student_id))] : [];
+  const [, { data: students, count }, { data: depts }, { data: meta }, offerRows] = await Promise.all([
+    requireProfile("admin"), // runs alongside the queries
     applyFilters(supabase.from("students").select(SELECT, { count: "exact" }), f, offerIds).order("reg_no").range((page - 1) * PAGE, page * PAGE - 1),
     supabase.from("departments").select("id, code").order("code"),
     supabase.from("students").select("batch_year, section").limit(5000),
+    offersP,
   ]);
   const years = [...new Set(meta?.map((m) => m.batch_year))].sort((a, b) => b - a);
   const sections = [...new Set(meta?.map((m) => m.section).filter(Boolean) as string[])].sort();
   const codeOf = new Map(depts?.map((d) => [d.id, d.code]));
 
-  const ids = students?.map((s) => s.id) ?? [];
-  const offers = ids.length ? groupByStudent(await allOffers(supabase, ids)) : new Map<string, string[]>();
+  const shown = new Set(students?.map((s) => s.id));
+  const offers = groupByStudent(offerRows.filter((o) => shown.has(o.student_id)));
 
   const active = Object.entries(raw).filter(([k, v]) => k !== "page" && (Array.isArray(v) ? v.some(Boolean) : v));
   const qs = (extra: Record<string, string> = {}) => {

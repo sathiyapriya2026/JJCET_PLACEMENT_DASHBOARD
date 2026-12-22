@@ -1,5 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
-import { allOffers } from "@/lib/offers";
+import type { OfferRow } from "@/lib/offers";
 
 type Dept = { id: string; code: string; total: number };
 const STEPS = [
@@ -11,10 +10,9 @@ const STEPS = [
 ] as const;
 
 /** Departments with how many students hold 1, 2, 3, 4 or 5+ offers (job applications marked "selected" plus offers entered by hand), as a chart and a table. */
-export default async function OfferSummary({ depts }: { depts: Dept[] }) {
-  const supabase = await createClient();
+export default function OfferSummary({ depts, offers }: { depts: Dept[]; offers: OfferRow[] }) {
   const perStudent = new Map<string, { dept: string; offers: number }>();
-  for (const o of await allOffers(supabase)) {
+  for (const o of offers) {
     if (o.status === "opted_out") continue;
     const cur = perStudent.get(o.student_id) ?? { dept: o.department_id, offers: 0 };
     cur.offers++;
