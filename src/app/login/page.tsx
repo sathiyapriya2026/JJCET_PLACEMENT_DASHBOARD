@@ -5,10 +5,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="auth">
       <section className="hero">
-        <span className="logo-tile">
-          {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
-          <img src="/jjcet-logo.png" alt="JJ College of Engineering and Technology" width={410} height={103} />
-        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+        <img className="hero-mark" src="/sowdambikaa-logo.png" alt="Sowdambikaa Group of Institutions" width={640} height={592} />
         <div>
           <h2><span>Innovate.</span><span>Transform.</span><span>Inspire.</span></h2>
           <p>The JJCET Placement Cell in one place. Apply to campus drives, follow your applications and keep your profile ready for recruiters.</p>
@@ -16,6 +14,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       </section>
       <section className="panel">
         <div className="card">
+          {/* eslint-disable-next-line @next/next/no-img-element -- small static logo */}
+          <img className="card-logo" src="/jjcet-logo.png" alt="JJ College of Engineering and Technology" width={1200} height={308} />
           <h1>Sign in</h1>
           <p className="sub">Use your register number. Staff and admins use their email.</p>
         {error && (

@@ -130,8 +130,8 @@ main.auth { max-width:none; padding:0; margin:0; display:grid; grid-template-col
   background-image:linear-gradient(rgb(255 255 255 / .05) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .05) 1px, transparent 1px); background-size:44px 44px;
   mask-image:radial-gradient(70% 70% at 30% 40%, #000, transparent); }
 .auth .hero > * { position:relative; z-index:1; }
-.auth .hero .logo-tile { align-self:flex-start; background:#fff; border-radius:14px; padding:10px 14px; box-shadow:0 14px 34px -14px rgb(0 0 0 / .6); }
-.auth .hero .logo-tile img { display:block; width:min(290px, 60vw); height:auto; }
+.auth .hero .hero-mark { align-self:flex-start; display:block; width:clamp(96px, 11vw, 150px); height:auto; filter:drop-shadow(0 10px 22px rgb(0 0 0 / .35)); }
+.auth .panel .card-logo { display:block; width:min(280px, 100%); height:auto; margin:0 auto 22px; }
 .auth .hero h2 { font-family:var(--font-display); font-weight:800; font-size:clamp(40px, 6.4vw, 84px); line-height:.98; letter-spacing:-.035em; margin:0; }
 .auth .hero h2 span { display:block; }
 .auth .hero h2 span:nth-child(2) { color:var(--gold); }
